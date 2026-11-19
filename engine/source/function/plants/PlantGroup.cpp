@@ -44,13 +44,13 @@ namespace
     }
 
     // 没有顶点的档按 0。全部都没有包围盒时单株半径是 0，仍写片包围球。
-    double largestPlantRadius(const std::vector<vsg::ref_ptr<vsg::Node>>& meshes)
+    double largestPlantRadius(const std::vector<aerovista::PlantLodMesh>& levels)
     {
         double largest = 0.0;
-        for (const auto& mesh : meshes)
+        for (const auto& level : levels)
         {
             vsg::ComputeBounds bounds;
-            mesh->accept(bounds);
+            level.mesh->accept(bounds);
             if (!bounds.bounds.valid())
                 continue;
 
@@ -110,28 +110,19 @@ namespace
     }
 
     // 最粗档固定为 0，不参与除法。前面每一项必须大于后一项，两档阈值不能相同。
-    bool screenFractionsAreValid(const std::vector<double>& fractions, std::size_t meshCount)
+    bool screenFractionsAreValid(const std::vector<aerovista::PlantLodMesh>& levels)
     {
-        if (fractions.size() != meshCount)
-        {
-            vsg::log(vsg::Logger::LOGGER_WARN,
-                     "createPlantLods: screen fraction count ",
-                     fractions.size(),
-                     " does not match mesh count ",
-                     meshCount);
-            return false;
-        }
-        if (fractions.back() != 0.0)
+        if (levels.back().screenFraction != 0.0)
             return rejectScreenFractions("the last screen fraction is not 0");
 
-        for (std::size_t index = 0; index + 1 < fractions.size(); ++index)
+        for (std::size_t index = 0; index + 1 < levels.size(); ++index)
         {
-            const double value = fractions[index];
+            const double value = levels[index].screenFraction;
             if (!std::isfinite(value))
                 return rejectScreenFractions("a screen fraction is not finite");
             if (value <= 0.0)
                 return rejectScreenFractions("a screen fraction is not greater than 0");
-            if (value <= fractions[index + 1])
+            if (value <= levels[index + 1].screenFraction)
                 return rejectScreenFractions("screen fractions are not strictly decreasing");
         }
         return true;
@@ -178,33 +169,31 @@ namespace aerovista
         return tiles;
     }
 
-    vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile,
-                                           const std::vector<vsg::ref_ptr<vsg::Node>>& meshes,
-                                           const std::vector<double>& screenFractions)
+    vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile, const std::vector<PlantLodMesh>& levels)
     {
         if (tile.poses.empty())
         {
             vsg::log(vsg::Logger::LOGGER_WARN, "createPlantLods: no poses");
             return {};
         }
-        if (meshes.empty())
+        if (levels.empty())
         {
             vsg::log(vsg::Logger::LOGGER_WARN, "createPlantLods: no meshes");
             return {};
         }
-        if (!screenFractionsAreValid(screenFractions, meshes.size()))
+        if (!screenFractionsAreValid(levels))
             return {};
 
-        const double plantRadius = largestPlantRadius(meshes);
+        const double plantRadius = largestPlantRadius(levels);
         const auto bound = tileSphere(tile, plantRadius);
         const auto pose = createSharedPose(tile.poses);
         auto lod = vsg::LOD::create();
         lod->bound = bound;
-        const auto last = meshes.size() - 1;
-        for (std::size_t index = 0; index < meshes.size(); ++index)
+        const auto last = levels.size() - 1;
+        for (std::size_t index = 0; index < levels.size(); ++index)
         {
-            const double ratio = index == last ? 0.0 : scaledRatio(screenFractions[index], plantRadius, bound.radius);
-            lod->addChild({ratio, createInstance(pose, meshes[index])});
+            const double ratio = index == last ? 0.0 : scaledRatio(levels[index].screenFraction, plantRadius, bound.radius);
+            lod->addChild({ratio, createInstance(pose, levels[index].mesh)});
         }
         return lod;
     }

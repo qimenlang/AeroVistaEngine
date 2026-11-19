@@ -95,7 +95,7 @@ TEST_CASE("a tile LOD bound uses the cell center and the finest mesh radius", "[
     tile.poses.resize(1);
     tile.poses[0].scale = {2.0f, 3.0f, 4.0f};
 
-    auto lod = aerovista::createPlantLods(tile, {meshBox()}, {0.0});
+    auto lod = aerovista::createPlantLods(tile, {{0.0, meshBox()}});
 
     REQUIRE(lod);
     REQUIRE(lod->bound.center.x == Catch::Approx(cellHalf()));
@@ -115,7 +115,7 @@ TEST_CASE("a point mesh adds nothing to the tile radius", "[unit][plants][PLANT-
     tile.poses.resize(1);
     tile.poses[0].scale = {2.0f, 2.0f, 2.0f};
 
-    auto lod = aerovista::createPlantLods(tile, {meshPoint()}, {0.0});
+    auto lod = aerovista::createPlantLods(tile, {{0.0, meshPoint()}});
 
     REQUIRE(lod);
     REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters)));
@@ -130,7 +130,7 @@ TEST_CASE("a tile with no poses produces no LOD", "[unit][plants][PLANT-lod-boun
 {
     auto tile = centeredTile();
 
-    auto lod = aerovista::createPlantLods(tile, {meshBox()}, {0.0});
+    auto lod = aerovista::createPlantLods(tile, {{0.0, meshBox()}});
 
     REQUIRE_FALSE(lod);
 }
@@ -150,7 +150,7 @@ TEST_CASE("the tile radius uses the largest mesh bounding box", "[unit][plants][
     auto tile = centeredTile();
     tile.poses.resize(1);
 
-    auto lod = aerovista::createPlantLods(tile, {meshFromVertices(small), meshBox()}, {1.0, 0.0});
+    auto lod = aerovista::createPlantLods(tile, {{1.0, meshFromVertices(small)}, {0.0, meshBox()}});
 
     REQUIRE(lod);
     REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters) + 3.5));
@@ -166,7 +166,7 @@ TEST_CASE("a mesh without bounds adds nothing to the tile radius", "[unit][plant
     auto tile = centeredTile();
     tile.poses.resize(1);
 
-    auto lod = aerovista::createPlantLods(tile, {vsg::Node::create()}, {0.0});
+    auto lod = aerovista::createPlantLods(tile, {{0.0, vsg::Node::create()}});
 
     REQUIRE(lod);
     REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters)));

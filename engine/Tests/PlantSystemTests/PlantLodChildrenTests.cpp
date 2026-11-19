@@ -55,7 +55,7 @@ TEST_CASE("one tile hangs the collected meshes from fine to coarse", "[unit][pla
     tile.poses[0].position = origin;
     tile.poses[1].position = beside;
 
-    auto lod = aerovista::createPlantLods(tile, {fine, middle, coarse}, {0.5, 0.2, 0.0});
+    auto lod = aerovista::createPlantLods(tile, {{0.5, fine}, {0.2, middle}, {0.0, coarse}});
 
     REQUIRE(lod);
     REQUIRE(holdsPosition(*lod->children.front().node.cast<vsg::InstanceNode>(), beside));
@@ -82,8 +82,8 @@ TEST_CASE("each species is mounted with the mesh list it was given", "[unit][pla
     alderTile.poses.resize(1);
     birchTile.poses.resize(1);
 
-    auto alderLod = aerovista::createPlantLods(alderTile, {alderFine, alderMiddle, alderCoarse}, {0.5, 0.2, 0.0});
-    auto birchLod = aerovista::createPlantLods(birchTile, {birch}, {0.0});
+    auto alderLod = aerovista::createPlantLods(alderTile, {{0.5, alderFine}, {0.2, alderMiddle}, {0.0, alderCoarse}});
+    auto birchLod = aerovista::createPlantLods(birchTile, {{0.0, birch}});
 
     REQUIRE(alderLod);
     REQUIRE(birchLod);
@@ -103,7 +103,7 @@ TEST_CASE("no meshes produces no LOD", "[unit][plants][PLANT-lod-children]")
     aerovista::PlantTile tile;
     tile.poses.resize(1);
 
-    auto lod = aerovista::createPlantLods(tile, {}, {});
+    auto lod = aerovista::createPlantLods(tile, {});
 
     REQUIRE_FALSE(lod);
 }
@@ -127,7 +127,7 @@ TEST_CASE("one LOD's levels share a single pose buffer", "[unit][plants][PLANT-l
     tile.poses[1].rotation = besideRotation;
     tile.poses[1].scale = besideScale;
 
-    auto lod = aerovista::createPlantLods(tile, {vsg::Node::create(), vsg::Node::create()}, {1.0, 0.0});
+    auto lod = aerovista::createPlantLods(tile, {{1.0, vsg::Node::create()}, {0.0, vsg::Node::create()}});
 
     REQUIRE(lod);
     REQUIRE(lod->children.size() == 2);

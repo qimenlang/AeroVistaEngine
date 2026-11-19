@@ -4,10 +4,11 @@
 #include "function/driver/CameraDriver.h"
 #include "function/handler/FrameStatsHandler.h"
 #include "function/handler/PacketProbeHandler.h"
+#include "function/plants/PlantSystemAttach.h"
 #include "function/scene/GroundGrid.h"
-#include "function/scene/PlantSystemAttach.h"
 
 #include <aerovista/sync/IgSync.h>
+#include <vsg/io/Logger.h>
 #include <vsgXchange/all.h>
 
 #include "CigiEntityCtrlV4.h"
@@ -18,6 +19,7 @@
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <optional>
@@ -724,6 +726,25 @@ bool Engine::setCameraPoseLla(const vsg::dvec3& lla, const vsg::dvec3& eulerYprD
     return true;
 }
 
+namespace
+{
+
+    std::vector<aerovista::PlantSpeciesConfig> loadConfiguredPlantSpecies()
+    {
+        const auto path = std::filesystem::path(RESOURCE_DIR) / "config" / "plantsConfig.json";
+        std::ifstream input(path);
+        if (!input)
+        {
+            vsg::log(vsg::Logger::LOGGER_WARN, "Engine::init: unreadable plant config ", path.string());
+            return {};
+        }
+        std::stringstream text;
+        text << input.rdbuf();
+        return aerovista::loadPlantSpecies(text.str());
+    }
+
+} // namespace
+
 bool Engine::init()
 {
     // 顺序（实体管理设计.md §8）：applyConfig → reset → 场景构建 → 植被实例 → 接缝网格 → initSync → Graphics。
@@ -745,8 +766,7 @@ bool Engine::init()
     if (!initSceneFromConfig(entities))
         return false;
 
-    attachPlantsSystem(*_mainScene, ellipsoidModel(),
-                       vsg::Path(RESOURCE_DIR) / "models/plants/SM_BlackAlder_Seedling_01_PP", _options);
+    attachPlantsSystem(*_mainScene, ellipsoidModel(), loadConfiguredPlantSpecies(), _options);
 
     if (!attachConfiguredGroundGrid())
         return false;

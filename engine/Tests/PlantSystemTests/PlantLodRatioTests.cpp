@@ -71,7 +71,7 @@ TEST_CASE("tile LOD ratios scale caller fractions by the tile radius over the pl
 
     const double plantRadius = 3.5;
     const double tileRadius = squareRadius(aerovista::cellSizeMeters) + plantRadius * 4.0;
-    auto lod = aerovista::createPlantLods(tile, {meshFromVertices(small), meshBox(), meshPoint()}, {0.5, 0.2, 0.0});
+    auto lod = aerovista::createPlantLods(tile, {{0.5, meshFromVertices(small)}, {0.2, meshBox()}, {0.0, meshPoint()}});
 
     REQUIRE(lod);
     REQUIRE(lod->children.size() == 3);
@@ -91,7 +91,7 @@ TEST_CASE("a zero plant radius writes zero ratios on every level", "[unit][plant
     auto tile = centeredTile();
     tile.poses[0].scale = {2.0f, 3.0f, 4.0f};
 
-    auto lod = aerovista::createPlantLods(tile, {meshPoint(), meshPoint(), meshPoint()}, {0.5, 0.2, 0.0});
+    auto lod = aerovista::createPlantLods(tile, {{0.5, meshPoint()}, {0.2, meshPoint()}, {0.0, meshPoint()}});
 
     REQUIRE(lod);
     REQUIRE(lod->children.size() == 3);
@@ -101,29 +101,15 @@ TEST_CASE("a zero plant radius writes zero ratios on every level", "[unit][plant
 }
 
 // =============================================================================
-// 占比个数与网格数不一致时不建 LOD
-// （lod分层实例.md §5、§8，码 PLANT-lod-ratio）。
-// 网格有包围盒，位姿也不是空的，空的原因只是占比少了一项。
-// =============================================================================
-TEST_CASE("a screen fraction list of the wrong length produces no LOD", "[unit][plants][PLANT-lod-ratio]")
-{
-    auto tile = centeredTile();
-
-    auto lod = aerovista::createPlantLods(tile, {meshPoint(), meshBox(), meshPoint()}, {0.5, 0.0});
-
-    REQUIRE_FALSE(lod);
-}
-
-// =============================================================================
 // 占比不是从细到粗严格递减时不建 LOD
 // （lod分层实例.md §5、§8，码 PLANT-lod-ratio）。
-// 最后一项仍是 0，长度也与网格数相同。不通过只因为 0.2 后面跟着更大的 0.5。
+// 最后一项仍是 0。不通过只因为 0.2 后面跟着更大的 0.5。
 // =============================================================================
 TEST_CASE("screen fractions that do not strictly decrease produce no LOD", "[unit][plants][PLANT-lod-ratio]")
 {
     auto tile = centeredTile();
 
-    auto lod = aerovista::createPlantLods(tile, {meshPoint(), meshBox(), meshPoint()}, {0.2, 0.5, 0.0});
+    auto lod = aerovista::createPlantLods(tile, {{0.2, meshPoint()}, {0.5, meshBox()}, {0.0, meshPoint()}});
 
     REQUIRE_FALSE(lod);
 }

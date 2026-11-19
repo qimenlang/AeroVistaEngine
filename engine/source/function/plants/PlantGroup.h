@@ -55,6 +55,13 @@ namespace aerovista
         std::vector<PlantTransform> poses;
     };
 
+    // 一档是一个占比加一个网格。数组顺序是从细到粗。
+    struct PlantLodMesh
+    {
+        double screenFraction = 0.0;
+        vsg::ref_ptr<vsg::Node> mesh;
+    };
+
     // 植被系统设计 §4 的 100 棵：10×10，间距 10 米，中心在锚点，同一 type。
     std::vector<PlantInstance> fakeTreePose();
 
@@ -62,12 +69,10 @@ namespace aerovista
     // map 的遍历顺序不验收。center、sideLength 不参与键的比较。
     std::map<CellKey, PlantTile> splitPlantTiles(const std::vector<PlantInstance>& plants);
 
-    // 调用方传入一片 PlantTile，以及从细到粗的网格。这里不读 glTF，也不再分片，也不从位姿重算方格中心。
-    // screenFractions 与网格等长，从细到粗严格递减，最后一项为 0。不合法时记警告并返回空。
+    // 调用方传入一片 PlantTile，以及从细到粗的档。这里不读 glTF，也不再分片，也不从位姿重算方格中心。
+    // 占比全部有限，从细到粗严格递减，最后一项为 0。不合法时记警告并返回空。
     // 合法时最后一档写入 0，其余为 占比 × 片半径 / 单株半径。单株半径为 0 时各档写入 0。
-    // 没有位姿或网格为空时记警告并返回空。网格没有包围盒时单株半径按 0，仍写片包围球。
-    vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile,
-                                           const std::vector<vsg::ref_ptr<vsg::Node>>& meshes,
-                                           const std::vector<double>& screenFractions);
+    // 没有位姿或档数组为空时记警告并返回空。网格没有包围盒时单株半径按 0，仍写片包围球。
+    vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile, const std::vector<PlantLodMesh>& levels);
 
 } // namespace aerovista
