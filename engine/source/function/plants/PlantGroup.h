@@ -60,8 +60,11 @@ namespace aerovista
     std::map<CellKey, PlantTile> splitPlantTiles(const std::vector<PlantInstance>& plants);
 
     // 调用方传入一片 PlantTile，以及从细到粗的网格。这里不读 glTF，也不再分片，也不从位姿重算方格中心。
-    // 各档占比暂时是 (档数 - 1 - 序号) / 档数，序号从 0 起。
-    // 没有位姿或网格为空时返回空。网格没有包围盒时单株半径按 0，仍写片包围球。
-    vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile, const std::vector<vsg::ref_ptr<vsg::Node>>& meshes);
+    // screenFractions 与网格等长，从细到粗严格递减，最后一项为 0。不合法时记警告并返回空。
+    // 合法时最后一档写入 0，其余为 占比 × 片半径 / 单株半径。单株半径为 0 时各档写入 0。
+    // 没有位姿或网格为空时记警告并返回空。网格没有包围盒时单株半径按 0，仍写片包围球。
+    vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile,
+                                           const std::vector<vsg::ref_ptr<vsg::Node>>& meshes,
+                                           const std::vector<double>& screenFractions);
 
 } // namespace aerovista

@@ -1,6 +1,7 @@
 #include "function/plants/PlantGroup.h"
 
 #include <vsg/core/Array.h>
+#include <vsg/io/Logger.h>
 #include <vsg/nodes/InstanceNode.h>
 #include <vsg/state/BufferInfo.h>
 #include <vsg/utils/ComputeBounds.h>
@@ -102,10 +103,46 @@ namespace
         return instance;
     }
 
-    // 验收不锁占比。JSON 配置之前，先按档序号写成递减分数，最后一档为 0。
-    double temporaryRatio(std::size_t index, std::size_t levelCount)
+    bool rejectScreenFractions(const char* reason)
     {
-        return static_cast<double>(levelCount - 1 - index) / static_cast<double>(levelCount);
+        vsg::log(vsg::Logger::LOGGER_WARN, "createPlantLods: ", reason);
+        return false;
+    }
+
+    // 最粗档固定为 0，不参与除法。前面每一项必须大于后一项，两档阈值不能相同。
+    bool screenFractionsAreValid(const std::vector<double>& fractions, std::size_t meshCount)
+    {
+        if (fractions.size() != meshCount)
+        {
+            vsg::log(vsg::Logger::LOGGER_WARN,
+                     "createPlantLods: screen fraction count ",
+                     fractions.size(),
+                     " does not match mesh count ",
+                     meshCount);
+            return false;
+        }
+        if (fractions.back() != 0.0)
+            return rejectScreenFractions("the last screen fraction is not 0");
+
+        for (std::size_t index = 0; index + 1 < fractions.size(); ++index)
+        {
+            const double value = fractions[index];
+            if (!std::isfinite(value))
+                return rejectScreenFractions("a screen fraction is not finite");
+            if (value <= 0.0)
+                return rejectScreenFractions("a screen fraction is not greater than 0");
+            if (value <= fractions[index + 1])
+                return rejectScreenFractions("screen fractions are not strictly decreasing");
+        }
+        return true;
+    }
+
+    // 单株半径为 0 时公式无定义。最粗档由调用处单独写成 0。
+    double scaledRatio(double fraction, double plantRadius, double tileRadius)
+    {
+        if (plantRadius == 0.0)
+            return 0.0;
+        return fraction * tileRadius / plantRadius;
     }
 
 } // namespace
@@ -126,16 +163,34 @@ namespace aerovista
         return tiles;
     }
 
-    vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile, const std::vector<vsg::ref_ptr<vsg::Node>>& meshes)
+    vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile,
+                                           const std::vector<vsg::ref_ptr<vsg::Node>>& meshes,
+                                           const std::vector<double>& screenFractions)
     {
-        if (tile.poses.empty() || meshes.empty())
+        if (tile.poses.empty())
+        {
+            vsg::log(vsg::Logger::LOGGER_WARN, "createPlantLods: no poses");
+            return {};
+        }
+        if (meshes.empty())
+        {
+            vsg::log(vsg::Logger::LOGGER_WARN, "createPlantLods: no meshes");
+            return {};
+        }
+        if (!screenFractionsAreValid(screenFractions, meshes.size()))
             return {};
 
+        const double plantRadius = largestPlantRadius(meshes);
+        const auto bound = tileSphere(tile, plantRadius);
         const auto pose = createSharedPose(tile.poses);
         auto lod = vsg::LOD::create();
-        lod->bound = tileSphere(tile, largestPlantRadius(meshes));
+        lod->bound = bound;
+        const auto last = meshes.size() - 1;
         for (std::size_t index = 0; index < meshes.size(); ++index)
-            lod->addChild({temporaryRatio(index, meshes.size()), createInstance(pose, meshes[index])});
+        {
+            const double ratio = index == last ? 0.0 : scaledRatio(screenFractions[index], plantRadius, bound.radius);
+            lod->addChild({ratio, createInstance(pose, meshes[index])});
+        }
         return lod;
     }
 

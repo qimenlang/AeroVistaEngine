@@ -38,7 +38,7 @@ namespace
 // =============================================================================
 // 已经分好的一片按收集顺序挂上全部网格
 // （lod分层实例.md §3、§8，码 PLANT-lod-children）。
-// 这一片的两棵树都出现在每一档上。不验收占比，占比是临时值。
+// 这一片的两棵树都出现在每一档上。传入合法占比，不断言写入值。
 // 网格没有包围盒时仍建 LOD。本用例不验收包围球。
 // 不验收各档是否共用一份 BufferInfo。另一片要由调用方再调一次。
 // =============================================================================
@@ -55,7 +55,7 @@ TEST_CASE("one tile hangs the collected meshes from fine to coarse", "[unit][pla
     tile.poses[0].position = origin;
     tile.poses[1].position = beside;
 
-    auto lod = aerovista::createPlantLods(tile, {fine, middle, coarse});
+    auto lod = aerovista::createPlantLods(tile, {fine, middle, coarse}, {0.5, 0.2, 0.0});
 
     REQUIRE(lod);
     REQUIRE(holdsPosition(*lod->children.front().node.cast<vsg::InstanceNode>(), beside));
@@ -68,7 +68,7 @@ TEST_CASE("one tile hangs the collected meshes from fine to coarse", "[unit][pla
 // 每种植物单独调用，各用自己传入的网格列表
 // （lod分层实例.md §3、§8，码 PLANT-lod-children）。
 // 网格没有包围盒时仍建 LOD。本用例不验收包围球。
-// 不验收占比。
+// 传入合法占比，不断言写入值。
 // =============================================================================
 TEST_CASE("each species is mounted with the mesh list it was given", "[unit][plants][PLANT-lod-children]")
 {
@@ -82,8 +82,8 @@ TEST_CASE("each species is mounted with the mesh list it was given", "[unit][pla
     alderTile.poses.resize(1);
     birchTile.poses.resize(1);
 
-    auto alderLod = aerovista::createPlantLods(alderTile, {alderFine, alderMiddle, alderCoarse});
-    auto birchLod = aerovista::createPlantLods(birchTile, {birch});
+    auto alderLod = aerovista::createPlantLods(alderTile, {alderFine, alderMiddle, alderCoarse}, {0.5, 0.2, 0.0});
+    auto birchLod = aerovista::createPlantLods(birchTile, {birch}, {0.0});
 
     REQUIRE(alderLod);
     REQUIRE(birchLod);
@@ -103,7 +103,7 @@ TEST_CASE("no meshes produces no LOD", "[unit][plants][PLANT-lod-children]")
     aerovista::PlantTile tile;
     tile.poses.resize(1);
 
-    auto lod = aerovista::createPlantLods(tile, {});
+    auto lod = aerovista::createPlantLods(tile, {}, {});
 
     REQUIRE_FALSE(lod);
 }
@@ -113,7 +113,7 @@ TEST_CASE("no meshes produces no LOD", "[unit][plants][PLANT-lod-children]")
 // （lod分层实例.md §3、§8，码 PLANT-lod-share）。
 // 比的是 BufferInfo 对象本身。setTranslations 每次都会新建一层，只共用底层数组不算通过。
 // 网格没有包围盒时仍建 LOD。本用例不验收包围球。
-// 不验收占比、firstInstance、instanceCount、colors。不经过分片。
+// 传入合法占比，不断言写入值、firstInstance、instanceCount、colors。不经过分片。
 // =============================================================================
 TEST_CASE("one LOD's levels share a single pose buffer", "[unit][plants][PLANT-lod-share]")
 {
@@ -127,7 +127,7 @@ TEST_CASE("one LOD's levels share a single pose buffer", "[unit][plants][PLANT-l
     tile.poses[1].rotation = besideRotation;
     tile.poses[1].scale = besideScale;
 
-    auto lod = aerovista::createPlantLods(tile, {vsg::Node::create(), vsg::Node::create()});
+    auto lod = aerovista::createPlantLods(tile, {vsg::Node::create(), vsg::Node::create()}, {1.0, 0.0});
 
     REQUIRE(lod);
     REQUIRE(lod->children.size() == 2);

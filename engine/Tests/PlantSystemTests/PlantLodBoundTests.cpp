@@ -87,7 +87,7 @@ TEST_CASE("a split tile records the center of its cell square", "[unit][plants][
 // 片包围球的球心是 PlantTile 上的方格中心，半径加上最细网格的单株半径乘最大缩放
 // （lod分层实例.md §4、§8，码 PLANT-lod-bound）。
 // 网格两个顶点 (0,0,0) 与 (2,3,6)，对角线长 7，单株半径 3.5。缩放 (2,3,4) 取 4。
-// 不验收占比。
+// 传入合法占比，不断言写入值。
 // =============================================================================
 TEST_CASE("a tile LOD bound uses the cell center and the finest mesh radius", "[unit][plants][PLANT-lod-bound]")
 {
@@ -95,7 +95,7 @@ TEST_CASE("a tile LOD bound uses the cell center and the finest mesh radius", "[
     tile.poses.resize(1);
     tile.poses[0].scale = {2.0f, 3.0f, 4.0f};
 
-    auto lod = aerovista::createPlantLods(tile, {meshBox()});
+    auto lod = aerovista::createPlantLods(tile, {meshBox()}, {0.0});
 
     REQUIRE(lod);
     REQUIRE(lod->bound.center.x == Catch::Approx(cellHalf()));
@@ -107,7 +107,7 @@ TEST_CASE("a tile LOD bound uses the cell center and the finest mesh radius", "[
 // =============================================================================
 // 最细网格包围盒退化成一个点时，单株半径按 0 写进片包围球
 // （lod分层实例.md §4、§8，码 PLANT-lod-bound）。
-// 不验收占比。
+// 传入合法占比，不断言写入值。
 // =============================================================================
 TEST_CASE("a point mesh adds nothing to the tile radius", "[unit][plants][PLANT-lod-bound]")
 {
@@ -115,7 +115,7 @@ TEST_CASE("a point mesh adds nothing to the tile radius", "[unit][plants][PLANT-
     tile.poses.resize(1);
     tile.poses[0].scale = {2.0f, 2.0f, 2.0f};
 
-    auto lod = aerovista::createPlantLods(tile, {meshPoint()});
+    auto lod = aerovista::createPlantLods(tile, {meshPoint()}, {0.0});
 
     REQUIRE(lod);
     REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters)));
@@ -130,7 +130,7 @@ TEST_CASE("a tile with no poses produces no LOD", "[unit][plants][PLANT-lod-boun
 {
     auto tile = centeredTile();
 
-    auto lod = aerovista::createPlantLods(tile, {meshBox()});
+    auto lod = aerovista::createPlantLods(tile, {meshBox()}, {0.0});
 
     REQUIRE_FALSE(lod);
 }
@@ -139,7 +139,7 @@ TEST_CASE("a tile with no poses produces no LOD", "[unit][plants][PLANT-lod-boun
 // 单株半径取各档包围盒对角线一半的最大值，较粗的一档更大时用它
 // （lod分层实例.md §4、§8，码 PLANT-lod-bound）。
 // 第一档两个顶点 (0,0,0) 与 (2,0,0)，对角线一半是 1。第二档是 (2,3,6)，一半是 3.5。缩放是 1。
-// 不验收占比。
+// 传入合法占比，不断言写入值。
 // =============================================================================
 TEST_CASE("the tile radius uses the largest mesh bounding box", "[unit][plants][PLANT-lod-bound]")
 {
@@ -150,7 +150,7 @@ TEST_CASE("the tile radius uses the largest mesh bounding box", "[unit][plants][
     auto tile = centeredTile();
     tile.poses.resize(1);
 
-    auto lod = aerovista::createPlantLods(tile, {meshFromVertices(small), meshBox()});
+    auto lod = aerovista::createPlantLods(tile, {meshFromVertices(small), meshBox()}, {1.0, 0.0});
 
     REQUIRE(lod);
     REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters) + 3.5));
@@ -159,14 +159,14 @@ TEST_CASE("the tile radius uses the largest mesh bounding box", "[unit][plants][
 // =============================================================================
 // 每一档都没有包围盒时单株半径按 0，片包围球仍写入
 // （lod分层实例.md §4、§8，码 PLANT-lod-bound）。
-// 位姿不是空的。没有顶点的节点算没有包围盒。不验收占比。
+// 位姿不是空的。没有顶点的节点算没有包围盒。传入合法占比，不断言写入值。
 // =============================================================================
 TEST_CASE("a mesh without bounds adds nothing to the tile radius", "[unit][plants][PLANT-lod-bound]")
 {
     auto tile = centeredTile();
     tile.poses.resize(1);
 
-    auto lod = aerovista::createPlantLods(tile, {vsg::Node::create()});
+    auto lod = aerovista::createPlantLods(tile, {vsg::Node::create()}, {0.0});
 
     REQUIRE(lod);
     REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters)));
