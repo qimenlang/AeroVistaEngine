@@ -55,6 +55,9 @@ namespace aerovista
         std::vector<PlantTransform> poses;
     };
 
+    // 植被系统设计 §4 的 100 棵：10×10，间距 10 米，中心在锚点，同一 type。
+    std::vector<PlantInstance> fakeTreePose();
+
     // 键是物种和片号。值里的 key 与 map 的键相同，位姿副本的组内顺序与输入一致。
     // map 的遍历顺序不验收。center、sideLength 不参与键的比较。
     std::map<CellKey, PlantTile> splitPlantTiles(const std::vector<PlantInstance>& plants);

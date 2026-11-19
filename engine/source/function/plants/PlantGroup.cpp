@@ -150,6 +150,21 @@ namespace
 namespace aerovista
 {
 
+    std::vector<PlantInstance> fakeTreePose()
+    {
+        std::vector<PlantInstance> plants;
+        plants.reserve(100);
+        for (int index = 0; index < 100; ++index)
+        {
+            const float east = (static_cast<float>(index % 10) - 4.5f) * 10.0f;
+            const float north = (static_cast<float>(index / 10) - 4.5f) * 10.0f;
+            PlantInstance plant;
+            plant.transform.position = {east, north, 0.0f};
+            plants.push_back(plant);
+        }
+        return plants;
+    }
+
     std::map<CellKey, PlantTile> splitPlantTiles(const std::vector<PlantInstance>& plants)
     {
         std::map<CellKey, PlantTile> tiles;

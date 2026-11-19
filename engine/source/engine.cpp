@@ -5,8 +5,7 @@
 #include "function/handler/FrameStatsHandler.h"
 #include "function/handler/PacketProbeHandler.h"
 #include "function/scene/GroundGrid.h"
-#include "function/scene/InstanceAttach.h"
-#include "function/scene/LodAttach.h"
+#include "function/scene/PlantSystemAttach.h"
 
 #include <aerovista/sync/IgSync.h>
 #include <vsgXchange/all.h>
@@ -746,8 +745,8 @@ bool Engine::init()
     if (!initSceneFromConfig(entities))
         return false;
 
-    attachInstanceModel(*_mainScene, ellipsoidModel(), _options);
-    //attachLodModel(*_mainScene, ellipsoidModel(), _options);
+    attachPlantsSystem(*_mainScene, ellipsoidModel(),
+                       vsg::Path(RESOURCE_DIR) / "models/plants/SM_BlackAlder_Seedling_01_PP", _options);
 
     if (!attachConfiguredGroundGrid())
         return false;
