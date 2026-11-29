@@ -4,7 +4,9 @@
 #include "function/plants/PlantGroup.h"
 
 #include <vsg/core/Array.h>
+#include <vsg/nodes/InstanceNode.h>
 #include <vsg/nodes/VertexDraw.h>
+#include <vsg/state/BufferInfo.h>
 
 #include <cmath>
 
@@ -35,14 +37,60 @@ namespace
         return meshFromVertices(vertices);
     }
 
-    double squareRadius(double sideLength)
-    {
-        return sideLength * 0.5 * std::sqrt(2.0);
-    }
-
     double cellHalf()
     {
         return aerovista::cellSizeMeters * 0.5;
+    }
+
+    vsg::ref_ptr<vsg::InstanceNode> instanceNode(vsg::ref_ptr<vsg::Node> mesh, const aerovista::PlantTransform& pose)
+    {
+        auto instance = vsg::InstanceNode::create();
+        auto translations = vsg::vec3Array::create(1);
+        auto rotations = vsg::quatArray::create(1);
+        auto scales = vsg::vec3Array::create(1);
+        translations->set(0, pose.position);
+        rotations->set(0, pose.rotation);
+        scales->set(0, pose.scale);
+        instance->translations = vsg::BufferInfo::create(translations);
+        instance->rotations = vsg::BufferInfo::create(rotations);
+        instance->scales = vsg::BufferInfo::create(scales);
+        instance->firstInstance = 0;
+        instance->instanceCount = 1;
+        instance->child = mesh;
+        return instance;
+    }
+
+    vsg::ref_ptr<vsg::InstanceNode> instanceNode(vsg::ref_ptr<vsg::Node> mesh, const std::vector<aerovista::PlantTransform>& poses)
+    {
+        const auto count = static_cast<std::uint32_t>(poses.size());
+        auto translations = vsg::vec3Array::create(count);
+        auto rotations = vsg::quatArray::create(count);
+        auto scales = vsg::vec3Array::create(count);
+        for (std::uint32_t index = 0; index < count; ++index)
+        {
+            translations->set(index, poses[index].position);
+            rotations->set(index, poses[index].rotation);
+            scales->set(index, poses[index].scale);
+        }
+
+        auto instance = vsg::InstanceNode::create();
+        instance->translations = vsg::BufferInfo::create(translations);
+        instance->rotations = vsg::BufferInfo::create(rotations);
+        instance->scales = vsg::BufferInfo::create(scales);
+        instance->firstInstance = 0;
+        instance->instanceCount = count;
+        instance->child = mesh;
+        return instance;
+    }
+
+    void requireBox(const vsg::dbox& box, const vsg::dvec3& min, const vsg::dvec3& max)
+    {
+        REQUIRE(box.min.x == Catch::Approx(min.x));
+        REQUIRE(box.min.y == Catch::Approx(min.y));
+        REQUIRE(box.min.z == Catch::Approx(min.z));
+        REQUIRE(box.max.x == Catch::Approx(max.x));
+        REQUIRE(box.max.y == Catch::Approx(max.y));
+        REQUIRE(box.max.z == Catch::Approx(max.z));
     }
 
     aerovista::PlantTile centeredTile()
@@ -84,41 +132,86 @@ TEST_CASE("a split tile records the center of its cell square", "[unit][plants][
 }
 
 // =============================================================================
-// 片包围球的球心是 PlantTile 上的方格中心，半径加上最细网格的单株半径乘最大缩放
-// （lod分层实例.md §4、§8，码 PLANT-lod-bound）。
-// 网格两个顶点 (0,0,0) 与 (2,3,6)，对角线长 7，单株半径 3.5。缩放 (2,3,4) 取 4。
-// 传入合法占比，不断言写入值。
+// 一颗实例节点按位姿把子网格的 8 个角摆开，返回包围球和未摆放的单株半径
+// （lod分层实例.md §4、§8，码 PLANT-lod-bound）。直接调用 computeBoundsForInstance。
+// 顶点 (0,0,0) 与 (2,3,6)，未摆放对角线一半是 3.5。缩放 (2,3,4) 后盒子是 (0,0,0) 到 (4,9,24)。
+// 绕天向转 90° 把 (x,y) 换成 (-y,x)，再平移到天向 10。
+// 世界盒子是 (-9,0,10) 到 (0,4,34)。球心 (-4.5,2,22)，半径是对角线的一半。
 // =============================================================================
-TEST_CASE("a tile LOD bound uses the cell center and the finest mesh radius", "[unit][plants][PLANT-lod-bound]")
+TEST_CASE("an instance node places its mesh corners into a sphere", "[unit][plants][PLANT-lod-bound]")
 {
-    auto tile = centeredTile();
-    tile.poses.resize(1);
-    tile.poses[0].scale = {2.0f, 3.0f, 4.0f};
+    aerovista::PlantTransform pose;
+    pose.position = {0.0f, 0.0f, 10.0f};
+    const float halfTurn = static_cast<float>(std::sin(0.25 * 3.14159265358979323846));
+    pose.rotation = {0.0f, 0.0f, halfTurn, halfTurn};
+    pose.scale = {2.0f, 3.0f, 4.0f};
 
-    auto lod = aerovista::createPlantLods(tile, {{0.0, meshBox()}});
+    const auto bound = aerovista::computeBoundsForInstance(*instanceNode(meshBox(), pose));
 
-    REQUIRE(lod);
-    REQUIRE(lod->bound.center.x == Catch::Approx(cellHalf()));
-    REQUIRE(lod->bound.center.y == Catch::Approx(cellHalf()));
-    REQUIRE(lod->bound.center.z == Catch::Approx(0.0));
-    REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters) + 3.5 * 4.0));
+    REQUIRE(bound.plantRadius == Catch::Approx(3.5));
+    REQUIRE(bound.sphere.center.x == Catch::Approx(-4.5));
+    REQUIRE(bound.sphere.center.y == Catch::Approx(2.0));
+    REQUIRE(bound.sphere.center.z == Catch::Approx(22.0));
+    REQUIRE(bound.sphere.radius == Catch::Approx(0.5 * std::sqrt(673.0)));
 }
 
 // =============================================================================
-// 最细网格包围盒退化成一个点时，单株半径按 0 写进片包围球
-// （lod分层实例.md §4、§8，码 PLANT-lod-bound）。
-// 传入合法占比，不断言写入值。
+// 三棵树的树根在同一水平面上时，世界盒子等于各棵摆好后的盒子并集，不另加边距
+// （lod分层实例.md §4、§8，码 PLANT-lod-bound）。直接调用 boundsOfPlacedInstances。
+// 本地盒子 (0,0,0)–(2,3,6)，单位旋转和缩放。位置 (0,0,0)、(8,1,0)、(1,5,0)。
+// 去掉任意一棵，并集的某一个面就会收进去。网格高度仍算进盒子。单株半径传正数，不走位置球。
 // =============================================================================
-TEST_CASE("a point mesh adds nothing to the tile radius", "[unit][plants][PLANT-lod-bound]")
+TEST_CASE("instances on one plane fill the union of their boxes", "[unit][plants][PLANT-lod-bound]")
 {
-    auto tile = centeredTile();
-    tile.poses.resize(1);
-    tile.poses[0].scale = {2.0f, 2.0f, 2.0f};
+    const vsg::dbox local({0.0, 0.0, 0.0}, {2.0, 3.0, 6.0});
+    const std::vector<aerovista::PlantTransform> poses = {
+        {{0.0f, 0.0f, 0.0f}},
+        {{8.0f, 1.0f, 0.0f}},
+        {{1.0f, 5.0f, 0.0f}},
+    };
 
-    auto lod = aerovista::createPlantLods(tile, {{0.0, meshPoint()}});
+    const vsg::dbox world = aerovista::boundsOfPlacedInstances(*instanceNode(meshBox(), poses), local, 1.0);
 
-    REQUIRE(lod);
-    REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters)));
+    requireBox(world, {0.0, 0.0, 0.0}, {10.0, 8.0, 6.0});
+}
+
+// =============================================================================
+// 同一组树改到不同高度后，世界盒子仍是各棵摆好后的盒子并集，不另加边距
+// （lod分层实例.md §4、§8，码 PLANT-lod-bound）。直接调用 boundsOfPlacedInstances。
+// 位置改为 (0,0,0)、(8,1,2)、(1,5,7)。高度差把并集顶面抬到 13，底面仍是 0。
+// =============================================================================
+TEST_CASE("instances at different heights fill the union of their boxes", "[unit][plants][PLANT-lod-bound]")
+{
+    const vsg::dbox local({-2.0, -3.0, -6.0}, {2.0, 3.0, 6.0});
+    const std::vector<aerovista::PlantTransform> poses = {
+        {{0.0f, 0.0f, 0.0f}},
+        {{8.0f, 1.0f, 2.0f}},
+        {{1.0f, 5.0f, 7.0f}},
+    };
+
+    const vsg::dbox world = aerovista::boundsOfPlacedInstances(*instanceNode(meshBox(), poses), local, 1.0);
+
+    requireBox(world, {-2.0, -3.0, -6.0}, {10.0, 8.0, 13.0});
+}
+
+// =============================================================================
+// 子网格退化成一个点时，包围球只包住实例位置，单株半径为 0
+// （lod分层实例.md §4、§8，码 PLANT-lod-bound）。直接调用 computeBoundsForInstance。
+// 缩放不再把点撑开。
+// =============================================================================
+TEST_CASE("a point-sized mesh bounds the instance position", "[unit][plants][PLANT-lod-bound]")
+{
+    aerovista::PlantTransform pose;
+    pose.position = {4.0f, 5.0f, 6.0f};
+    pose.scale = {2.0f, 2.0f, 2.0f};
+
+    const auto bound = aerovista::computeBoundsForInstance(*instanceNode(meshPoint(), pose));
+
+    REQUIRE(bound.plantRadius == Catch::Approx(0.0));
+    REQUIRE(bound.sphere.center.x == Catch::Approx(4.0));
+    REQUIRE(bound.sphere.center.y == Catch::Approx(5.0));
+    REQUIRE(bound.sphere.center.z == Catch::Approx(6.0));
+    REQUIRE(bound.sphere.radius == Catch::Approx(0.0));
 }
 
 // =============================================================================
@@ -136,12 +229,12 @@ TEST_CASE("a tile with no poses produces no LOD", "[unit][plants][PLANT-lod-boun
 }
 
 // =============================================================================
-// 单株半径取各档包围盒对角线一半的最大值，较粗的一档更大时用它
+// 后面一档的网格在轴上伸出第一档时，片包围球仍只按第一档
 // （lod分层实例.md §4、§8，码 PLANT-lod-bound）。
-// 第一档两个顶点 (0,0,0) 与 (2,0,0)，对角线一半是 1。第二档是 (2,3,6)，一半是 3.5。缩放是 1。
-// 传入合法占比，不断言写入值。
+// 第一档顶点 (0,0,0) 与 (2,0,0)，单位位姿下球心 (1,0,0)、半径 1。
+// 第二档顶点到 (2,3,6)。若误用第二档，球心天向和北向都不再是 0。
 // =============================================================================
-TEST_CASE("the tile radius uses the largest mesh bounding box", "[unit][plants][PLANT-lod-bound]")
+TEST_CASE("a larger later mesh leaves the tile sphere on the first mesh", "[unit][plants][PLANT-lod-bound]")
 {
     auto small = vsg::vec3Array::create(2);
     small->set(0, {0.0f, 0.0f, 0.0f});
@@ -153,21 +246,28 @@ TEST_CASE("the tile radius uses the largest mesh bounding box", "[unit][plants][
     auto lod = aerovista::createPlantLods(tile, {{1.0, meshFromVertices(small)}, {0.0, meshBox()}});
 
     REQUIRE(lod);
-    REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters) + 3.5));
+    REQUIRE(lod->bound.center.x == Catch::Approx(1.0));
+    REQUIRE(lod->bound.center.y == Catch::Approx(0.0));
+    REQUIRE(lod->bound.center.z == Catch::Approx(0.0));
+    REQUIRE(lod->bound.radius == Catch::Approx(1.0));
 }
 
 // =============================================================================
-// 每一档都没有包围盒时单株半径按 0，片包围球仍写入
+// 第一档量不到包围盒时，片包围球只包住实例位置，不改用后面有盒子的档
 // （lod分层实例.md §4、§8，码 PLANT-lod-bound）。
-// 位姿不是空的。没有顶点的节点算没有包围盒。传入合法占比，不断言写入值。
+// 第一档是没有顶点的节点。第二档顶点到 (2,3,6)。若误用第二档，半径不再是 0。
 // =============================================================================
-TEST_CASE("a mesh without bounds adds nothing to the tile radius", "[unit][plants][PLANT-lod-bound]")
+TEST_CASE("a first mesh without bounds bounds the instance positions", "[unit][plants][PLANT-lod-bound]")
 {
     auto tile = centeredTile();
     tile.poses.resize(1);
+    tile.poses[0].position = {5.0f, 0.0f, 7.0f};
 
-    auto lod = aerovista::createPlantLods(tile, {{0.0, vsg::Node::create()}});
+    auto lod = aerovista::createPlantLods(tile, {{0.5, vsg::Node::create()}, {0.0, meshBox()}});
 
     REQUIRE(lod);
-    REQUIRE(lod->bound.radius == Catch::Approx(squareRadius(aerovista::cellSizeMeters)));
+    REQUIRE(lod->bound.center.x == Catch::Approx(5.0));
+    REQUIRE(lod->bound.center.y == Catch::Approx(0.0));
+    REQUIRE(lod->bound.center.z == Catch::Approx(7.0));
+    REQUIRE(lod->bound.radius == Catch::Approx(0.0));
 }

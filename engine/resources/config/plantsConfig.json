@@ -5,10 +5,10 @@
             "speciesDirectory": "models/plants/SM_BlackAlder_Field_01_PP",
             "lodConfig": [
                 { "screenFraction": 0.5, "file": "SM_BlackAlder_Field_01_PP_LOD1.gltf" },
-                { "screenFraction": 0.4, "file": "SM_BlackAlder_Field_01_PP_LOD2.gltf" },
-                { "screenFraction": 0.3, "file": "SM_BlackAlder_Field_01_PP_LOD3.gltf" },
-                { "screenFraction": 0.2, "file": "SM_BlackAlder_Field_01_PP_LOD4.gltf" },
-                { "screenFraction": 0.1, "file": "SM_BlackAlder_Field_01_PP_LOD5.gltf" },
+                { "screenFraction": 0.25, "file": "SM_BlackAlder_Field_01_PP_LOD2.gltf" },
+                { "screenFraction": 0.12, "file": "SM_BlackAlder_Field_01_PP_LOD3.gltf" },
+                { "screenFraction": 0.06, "file": "SM_BlackAlder_Field_01_PP_LOD4.gltf" },
+                { "screenFraction": 0.03, "file": "SM_BlackAlder_Field_01_PP_LOD5.gltf" },
                 { "screenFraction": 0.0, "file": "SM_BlackAlder_Field_01_PP_LOD6.gltf" }
             ]
         },
@@ -17,7 +17,7 @@
             "speciesDirectory": "models/plants/SM_BlackAlder_Seedling_01_PP",
             "lodConfig": [
                 { "screenFraction": 0.4, "file": "SM_BlackAlder_Seedling_01_PP_LOD1.gltf" },
-                { "screenFraction": 0.2, "file": "SM_BlackAlder_Seedling_01_PP_LOD2.gltf" },
+                { "screenFraction": 0.15, "file": "SM_BlackAlder_Seedling_01_PP_LOD2.gltf" },
                 { "screenFraction": 0.0, "file": "SM_BlackAlder_Seedling_01_PP_LOD3.gltf" }
             ]
         }

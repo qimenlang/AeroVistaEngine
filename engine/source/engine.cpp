@@ -14,6 +14,9 @@
 #include "CigiEntityCtrlV4.h"
 #include "CigiEntityPositionCtrlV4.h"
 
+#include "function/scene/InstanceAttach.h"
+#include "function/scene/LodAttach.h"
+
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -766,6 +769,8 @@ bool Engine::init()
     if (!initSceneFromConfig(entities))
         return false;
 
+    // attachInstanceModel(*_mainScene, ellipsoidModel(), _options);
+    //attachLodModel(*_mainScene, ellipsoidModel(), _options);
     attachPlantsSystem(*_mainScene, ellipsoidModel(), loadConfiguredPlantSpecies(), _options);
 
     if (!attachConfiguredGroundGrid())

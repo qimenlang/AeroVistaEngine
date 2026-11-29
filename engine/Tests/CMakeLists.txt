@@ -16,6 +16,7 @@ set(SOURCES
     PlantSystemTests/PlantLodBoundTests.cpp
     PlantSystemTests/PlantLodRatioTests.cpp
     PlantSystemTests/PlantSystemAttachTests.cpp
+    PlantSystemTests/PlantMeshBoundsDemo.cpp
 )
 
 add_executable(${TARGET_NAME} ${SOURCES})

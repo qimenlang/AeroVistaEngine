@@ -1,7 +1,10 @@
 #pragma once
 
+#include <vsg/maths/box.h>
 #include <vsg/maths/quat.h>
+#include <vsg/maths/sphere.h>
 #include <vsg/maths/vec3.h>
+#include <vsg/nodes/InstanceNode.h>
 #include <vsg/nodes/LOD.h>
 #include <vsg/nodes/Node.h>
 
@@ -62,17 +65,32 @@ namespace aerovista
         vsg::ref_ptr<vsg::Node> mesh;
     };
 
-    // 植被系统设计 §4 的 100 棵：10×10，间距 10 米，中心在锚点，同一 type。
-    std::vector<PlantInstance> fakeTreePose();
+    // 正方形每边 forestSideNum 棵，间距 spacing 米。网格中心在原点，偶数边长时四象限棵数相同，同一 type。
+    // 挂接传入 10 与 10 时即植被系统设计 §4 的 100 棵。奇数边长时中间一行和一列落在轴上。
+    std::vector<PlantInstance> fakeTreePose(int forestSideNum, float spacing);
 
     // 键是物种和片号。值里的 key 与 map 的键相同，位姿副本的组内顺序与输入一致。
     // map 的遍历顺序不验收。center、sideLength 不参与键的比较。
     std::map<CellKey, PlantTile> splitPlantTiles(const std::vector<PlantInstance>& plants);
 
+    // 一颗实例节点的包围球，以及它子网格未摆放时的单株半径。
+    // 调用方只传入从细到粗的第一档。更粗的档不进这个函数。
+    struct InstanceBound
+    {
+        vsg::dsphere sphere;
+        double plantRadius = 0.0;
+    };
+
+    // 摆好后的世界盒子。单株半径为 0 时只包住实例位置。
+    // 否则是各棵本地盒子 8 个角的并集，不另加边距。
+    vsg::dbox boundsOfPlacedInstances(const vsg::InstanceNode& instance, const vsg::dbox& local, double plantRadius);
+
+    InstanceBound computeBoundsForInstance(const vsg::InstanceNode& instance);
+
     // 调用方传入一片 PlantTile，以及从细到粗的档。这里不读 glTF，也不再分片，也不从位姿重算方格中心。
     // 占比全部有限，从细到粗严格递减，最后一项为 0。不合法时记警告并返回空。
-    // 合法时最后一档写入 0，其余为 占比 × 片半径 / 单株半径。单株半径为 0 时各档写入 0。
-    // 没有位姿或档数组为空时记警告并返回空。网格没有包围盒时单株半径按 0，仍写片包围球。
+    // 合法时最后一档写入 0，其余为 占比 × 世界半径 / 单株半径。单株半径为 0 时各档写入 0。
+    // 没有位姿或档数组为空时记警告并返回空。包围球只按第一档的 computeBoundsForInstance。
     vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile, const std::vector<PlantLodMesh>& levels);
 
 } // namespace aerovista

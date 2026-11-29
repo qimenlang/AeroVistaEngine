@@ -7,7 +7,6 @@
 #include <vsg/nodes/LOD.h>
 #include <vsg/nodes/VertexDraw.h>
 
-#include <cmath>
 #include <cstdint>
 
 namespace
@@ -37,11 +36,6 @@ namespace
         return meshFromVertices(vertices);
     }
 
-    double squareRadius(double sideLength)
-    {
-        return sideLength * 0.5 * std::sqrt(2.0);
-    }
-
     aerovista::PlantTile centeredTile()
     {
         aerovista::PlantTile tile;
@@ -55,10 +49,11 @@ namespace
 } // namespace
 
 // =============================================================================
-// 调用方给出的单株占比按片半径除以单株半径写入各档，最后一档为 0
+// 调用方给出的单株占比按世界半径除以第一档单株半径写入各档，最后一档为 0
 // （lod分层实例.md §5、§8，码 PLANT-lod-ratio）。
-// 三档对角线一半依次是 1、3.5、0，单株半径取 3.5。缩放 (2,3,4) 取 4。
-// 占比 0.5、0.2、0。前两档的写入值都大于 1，断言不截断。不验收包围球和位姿。
+// 第一档顶点 (0,0,0) 与 (2,0,0)，单株半径 1。第二档更大，不参与单株半径。
+// 两棵分别在东向 0 和 10，世界盒子东向 0 到 12，半径 6。占比 0.5、0.2、0。
+// 第一档写入 3，大于 1，断言不截断。不验收位姿数组。
 // =============================================================================
 TEST_CASE("tile LOD ratios scale caller fractions by the tile radius over the plant radius", "[unit][plants][PLANT-lod-ratio]")
 {
@@ -67,10 +62,11 @@ TEST_CASE("tile LOD ratios scale caller fractions by the tile radius over the pl
     small->set(1, {2.0f, 0.0f, 0.0f});
 
     auto tile = centeredTile();
-    tile.poses[0].scale = {2.0f, 3.0f, 4.0f};
+    tile.poses.resize(2);
+    tile.poses[1].position = {10.0f, 0.0f, 0.0f};
 
-    const double plantRadius = 3.5;
-    const double tileRadius = squareRadius(aerovista::cellSizeMeters) + plantRadius * 4.0;
+    const double plantRadius = 1.0;
+    const double tileRadius = 6.0;
     auto lod = aerovista::createPlantLods(tile, {{0.5, meshFromVertices(small)}, {0.2, meshBox()}, {0.0, meshPoint()}});
 
     REQUIRE(lod);
@@ -82,13 +78,14 @@ TEST_CASE("tile LOD ratios scale caller fractions by the tile radius over the pl
 }
 
 // =============================================================================
-// 单株半径为 0 时各档占比写入 0，LOD 仍然返回
+// 第一档退化成点时各档占比写入 0，包围球包住实例位置，LOD 仍然返回
 // （lod分层实例.md §5、§8，码 PLANT-lod-ratio）。
-// 三个点网格的对角线都是 0。占比本身合法。不验收包围球。
+// 三个点网格的对角线都是 0。占比本身合法。缩放不把点撑开。
 // =============================================================================
-TEST_CASE("a zero plant radius writes zero ratios on every level", "[unit][plants][PLANT-lod-ratio]")
+TEST_CASE("a zero plant radius writes zero ratios and bounds the positions", "[unit][plants][PLANT-lod-ratio]")
 {
     auto tile = centeredTile();
+    tile.poses[0].position = {4.0f, 5.0f, 6.0f};
     tile.poses[0].scale = {2.0f, 3.0f, 4.0f};
 
     auto lod = aerovista::createPlantLods(tile, {{0.5, meshPoint()}, {0.2, meshPoint()}, {0.0, meshPoint()}});
@@ -98,6 +95,10 @@ TEST_CASE("a zero plant radius writes zero ratios on every level", "[unit][plant
     REQUIRE(lod->children[0].minimumScreenHeightRatio == Catch::Approx(0.0));
     REQUIRE(lod->children[1].minimumScreenHeightRatio == Catch::Approx(0.0));
     REQUIRE(lod->children[2].minimumScreenHeightRatio == Catch::Approx(0.0));
+    REQUIRE(lod->bound.center.x == Catch::Approx(4.0));
+    REQUIRE(lod->bound.center.y == Catch::Approx(5.0));
+    REQUIRE(lod->bound.center.z == Catch::Approx(6.0));
+    REQUIRE(lod->bound.radius == Catch::Approx(0.0));
 }
 
 // =============================================================================

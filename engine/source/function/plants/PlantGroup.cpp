@@ -6,7 +6,6 @@
 #include <vsg/state/BufferInfo.h>
 #include <vsg/utils/ComputeBounds.h>
 
-#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
@@ -31,39 +30,70 @@ namespace
         return key;
     }
 
-    double largestScale(const std::vector<aerovista::PlantTransform>& poses)
+    // 获取实例mesh的包围盒
+    // 因为读入带了实例提示，网格里是 InstanceDrawIndexed。普通 accept 得到无效盒，所以套一个单实例节点，把未摆放的顶点走一遍。
+    // 不带提示的另一次读入才会用 Cull/LOD 上的球扩成立方体。缩放默认是 0，必须写成 1，否则顶点被乘成原点。
+    vsg::dbox localMeshBounds(const vsg::ref_ptr<vsg::Node>& mesh)
     {
-        double largest = 0.0;
-        for (const auto& pose : poses)
-        {
-            const double component = std::max(std::abs(static_cast<double>(pose.scale.x)),
-                                              std::max(std::abs(static_cast<double>(pose.scale.y)), std::abs(static_cast<double>(pose.scale.z))));
-            largest = std::max(largest, component);
-        }
-        return largest;
+        auto probe = vsg::InstanceNode::create();
+        probe->child = mesh;
+        probe->translations = vsg::BufferInfo::create(vsg::vec3Array::create(1));
+        probe->rotations = vsg::BufferInfo::create(vsg::quatArray::create(1));
+        probe->scales = vsg::BufferInfo::create(vsg::vec3Array::create(1, vsg::vec3{1.0f, 1.0f, 1.0f}));
+        probe->firstInstance = 0;
+        probe->instanceCount = 1;
+
+        vsg::ComputeBounds bounds;
+        probe->accept(bounds);
+        return bounds.bounds;
     }
 
-    // 没有顶点的档按 0。全部都没有包围盒时单株半径是 0，仍写片包围球。
-    double largestPlantRadius(const std::vector<aerovista::PlantLodMesh>& levels)
+    double plantRadiusOf(const vsg::dbox& local)
     {
-        double largest = 0.0;
-        for (const auto& level : levels)
-        {
-            vsg::ComputeBounds bounds;
-            level.mesh->accept(bounds);
-            if (!bounds.bounds.valid())
-                continue;
-
-            const double radius = 0.5 * vsg::length(bounds.bounds.max - bounds.bounds.min);
-            largest = std::max(largest, radius);
-        }
-        return largest;
+        if (!local.valid())
+            return 0.0;
+        return 0.5 * vsg::length(local.max - local.min);
     }
 
-    vsg::dsphere tileSphere(const aerovista::PlantTile& tile, double plantRadius)
+    vsg::dsphere sphereOf(const vsg::dbox& box)
     {
-        const double squareRadius = tile.key.sideLength * 0.5 * std::sqrt(2.0);
-        return {tile.key.center, squareRadius + plantRadius * largestScale(tile.poses)};
+        return {(box.min + box.max) * 0.5, 0.5 * vsg::length(box.max - box.min)};
+    }
+
+    vsg::vec3 scaleCorner(const vsg::dvec3& corner, const vsg::vec3& scale)
+    {
+        return {static_cast<float>(corner.x) * scale.x, static_cast<float>(corner.y) * scale.y, static_cast<float>(corner.z) * scale.z};
+    }
+
+    void addPlacedCorner(vsg::dbox& world, const vsg::vec3& translation, const vsg::quat& rotation, const vsg::vec3& scale, const vsg::dvec3& corner)
+    {
+        const vsg::vec3 placed = translation + rotation * scaleCorner(corner, scale);
+        world.add(static_cast<double>(placed.x), static_cast<double>(placed.y), static_cast<double>(placed.z));
+    }
+
+    void addPlacedBox(vsg::dbox& world, const vsg::dbox& local, const vsg::vec3& translation, const vsg::quat& rotation, const vsg::vec3& scale)
+    {
+        const double x[2] = {local.min.x, local.max.x};
+        const double y[2] = {local.min.y, local.max.y};
+        const double z[2] = {local.min.z, local.max.z};
+        for (const double cornerX : x)
+        {
+            for (const double cornerY : y)
+            {
+                for (const double cornerZ : z)
+                    addPlacedCorner(world, translation, rotation, scale, {cornerX, cornerY, cornerZ});
+            }
+        }
+    }
+
+    vsg::dbox boundsOfPositions(const vsg::InstanceNode& instance)
+    {
+        vsg::dbox world;
+        const auto translations = instance.getTranslations();
+        const std::uint32_t end = instance.firstInstance + instance.instanceCount;
+        for (std::uint32_t index = instance.firstInstance; index < end; ++index)
+            world.add(translations->at(index));
+        return world;
     }
 
     struct SharedPose
@@ -141,14 +171,45 @@ namespace
 namespace aerovista
 {
 
-    std::vector<PlantInstance> fakeTreePose()
+    // 单株半径为 0 时网格没有体积，世界盒子只包住实例位置。否则把本地盒子的 8 个角按每棵树的位姿放进去。
+    vsg::dbox boundsOfPlacedInstances(const vsg::InstanceNode& instance, const vsg::dbox& local, double plantRadius)
+    {
+        if (plantRadius == 0.0)
+            return boundsOfPositions(instance);
+
+        vsg::dbox world;
+        const auto translations = instance.getTranslations();
+        const auto rotations = instance.getRotations();
+        const auto scales = instance.getScales();
+        const std::uint32_t end = instance.firstInstance + instance.instanceCount;
+        for (std::uint32_t index = instance.firstInstance; index < end; ++index)
+            addPlacedBox(world, local, translations->at(index), rotations->at(index), scales->at(index));
+        return world;
+    }
+
+    InstanceBound computeBoundsForInstance(const vsg::InstanceNode& instance)
+    {
+        const vsg::dbox localBounds = localMeshBounds(instance.child);
+        const double plantRadius = plantRadiusOf(localBounds);
+        const vsg::dbox world = boundsOfPlacedInstances(instance, localBounds, plantRadius);
+
+        InstanceBound bound;
+        bound.plantRadius = plantRadius;
+        bound.sphere = sphereOf(world);
+        return bound;
+    }
+
+    std::vector<PlantInstance> fakeTreePose(int forestSideNum, float spacing)
     {
         std::vector<PlantInstance> plants;
-        plants.reserve(100);
-        for (int index = 0; index < 100; ++index)
+        const int count = forestSideNum * forestSideNum;
+        plants.reserve(static_cast<std::size_t>(count));
+        // (边长 - 1) / 2 把网格中心放在原点。偶数边长时没有树压在轴上，四象限棵数相同。
+        const float origin = (static_cast<float>(forestSideNum) - 1.0f) * 0.5f;
+        for (int index = 0; index < count; ++index)
         {
-            const float east = (static_cast<float>(index % 10) - 4.5f) * 10.0f;
-            const float north = (static_cast<float>(index / 10) - 4.5f) * 10.0f;
+            const float east = (static_cast<float>(index % forestSideNum) - origin) * spacing;
+            const float north = (static_cast<float>(index / forestSideNum) - origin) * spacing;
             PlantInstance plant;
             plant.transform.position = {east, north, 0.0f};
             plants.push_back(plant);
@@ -184,16 +245,17 @@ namespace aerovista
         if (!screenFractionsAreValid(levels))
             return {};
 
-        const double plantRadius = largestPlantRadius(levels);
-        const auto bound = tileSphere(tile, plantRadius);
         const auto pose = createSharedPose(tile.poses);
+        const auto first = createInstance(pose, levels.front().mesh);
+        const InstanceBound measured = computeBoundsForInstance(*first);
         auto lod = vsg::LOD::create();
-        lod->bound = bound;
+        lod->bound = measured.sphere;
         const auto last = levels.size() - 1;
         for (std::size_t index = 0; index < levels.size(); ++index)
         {
-            const double ratio = index == last ? 0.0 : scaledRatio(levels[index].screenFraction, plantRadius, bound.radius);
-            lod->addChild({ratio, createInstance(pose, levels[index].mesh)});
+            const double ratio = index == last ? 0.0 : scaledRatio(levels[index].screenFraction, measured.plantRadius, measured.sphere.radius);
+            const auto child = index == 0 ? first : createInstance(pose, levels[index].mesh);
+            lod->addChild({ratio, child});
         }
         return lod;
     }

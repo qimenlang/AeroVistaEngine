@@ -131,7 +131,8 @@ namespace
 void attachPlantsSystem(vsg::Group& scene, vsg::ref_ptr<vsg::EllipsoidModel> ellipsoid,
                         const std::vector<aerovista::PlantSpeciesConfig>& species, vsg::ref_ptr<vsg::Options> options)
 {
-    const auto tiles = aerovista::splitPlantTiles(aerovista::fakeTreePose());
+    // 植被系统设计 §4：10×10，间距 10 米。
+    const auto tiles = aerovista::splitPlantTiles(aerovista::fakeTreePose(10, 10.0f));
     auto anchor = PlantAnchor::create(anchorMatrix(ellipsoid.get()));
     hangConfiguredSpecies(*anchor, tiles, species, instanceOptions(options));
     if (anchor->children.empty())
