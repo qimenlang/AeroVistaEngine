@@ -1,4 +1,7 @@
-﻿# Prerequisites
+﻿#thirdparty
+thirdparty/
+
+# Prerequisites
 *.d
 
 # Compiled Object files
