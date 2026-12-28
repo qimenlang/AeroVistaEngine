@@ -450,11 +450,7 @@ namespace
     }
 } // namespace
 
-Engine::Engine()
-{
-    // 默认匹配 default.json（无 -c）：仅图形，同步关闭。
-    loadConfig(defaultConfigPath());
-}
+Engine::Engine() = default;
 
 Engine::~Engine()
 {

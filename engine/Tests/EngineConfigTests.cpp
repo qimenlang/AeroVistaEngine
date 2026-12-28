@@ -28,7 +28,6 @@ using aerovista::sync::OffsetDeg;
 
 namespace
 {
-    const char* kDefaultJson = R"({"model":"models/lz.vsgt","viewDefinition":{"vfov":30.0,"near":1.0,"far":1000.0,"window":{"posX":0,"posY":0,"width":1920,"height":1080}}})";
     // engine 配置不含 hostConfig（含它即未知键拒绝）；kMainJson 对应纯 IG 通道配置。
     const char* kMainJson =
         R"({"viewDefinition":{"viewID":0,"offsetDeg":{"heading":0.0,"pitch":0.0,"roll":0.0},"requireConnectedIg":true,"vfov":30.0,"near":1.0,"far":1000.0,"window":{"posX":640,"posY":0,"width":640,"height":1080}},"injectEllipsoidIfMissing":true,"igConfig":{"udpRecvPort":8001,"hostAddr":"127.0.0.1","hostTcpPort":8100,"hostUdpRecvPort":8000},"model":"models/lz.vsgt"})";
@@ -592,41 +591,17 @@ SCENARIO("Local camera pose recomputes near far to prevent clipping",
 // =============================================================================
 
 // =============================================================================
-// 未指定路径时，Engine 默认配置与默认通道文件读出的配置一致（多通道同步模块设计.md §11，码 CFG-default-matches-file）。
-// =============================================================================
-SCENARIO("default Engine config matches the default channel file", "[acceptance][config][CFG-default-matches-file]")
-{
-    GIVEN("an Engine constructed with no explicit config path")
-    {
-        Engine engine;
-
-        AND_GIVEN("the default channel settings loaded from a config")
-        {
-            const TempConfigFile file(kDefaultJson);
-            EngineChannelConfig fromFile;
-            std::string error;
-            REQUIRE(loadEngineChannelConfig(file.path(), fromFile, &error));
-
-            WHEN("the default config is inspected")
-            {
-                THEN("it matches the default channel settings")
-                {
-                    requireConfigEquals(engine.config, fromFile);
-                }
-            }
-        }
-    }
-}
-
-// =============================================================================
-// 默认配置没有 igConfig，init 之后不启动 IG（多通道同步模块设计.md §11，码 CFG-default-no-sync）。
+// 显式加载一份没有 igConfig 的通道后，init 不启动 IG（多通道同步模块设计.md §11，码 CFG-default-no-sync）。
+// Engine 构造不读配置。
 // =============================================================================
 SCENARIO("default initialization does not start the sync subsystem", "[acceptance][config][CFG-default-no-sync]")
 {
-    GIVEN("an Engine using the default config (no igConfig)")
+    GIVEN("an Engine that loaded a channel config with no igConfig")
     {
         Engine engine;
         engine.showWindow = false;
+        const TempConfigFile file(std::string("{") + kMinimalModel + ", " + kMinimalWindow + "}");
+        REQUIRE(engine.loadConfig(file.path()));
 
         WHEN("the Engine initializes headless")
         {
