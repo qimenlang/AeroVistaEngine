@@ -63,6 +63,7 @@ AgentTalk.txt
 *.log
 *.bak
 *.swp
+imgui.ini
 
 # Temporary folders
 tmp/

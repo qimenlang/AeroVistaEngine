@@ -2,14 +2,18 @@
 
 #include "InitialCameraConfig.h"
 #include "function/driver/CameraDriver.h"
+#include "function/handler/CameraDebugHandler.h"
 #include "function/handler/FrameStatsHandler.h"
 #include "function/handler/PacketProbeHandler.h"
 #include "function/plants/ImpostorAttach.h"
 #include "function/plants/PlantSystemAttach.h"
 #include "function/scene/GroundGrid.h"
+#include "function/ui/CameraDebugUi.h"
 
 #include <aerovista/sync/IgSync.h>
 #include <vsg/io/Logger.h>
+#include <vsgImGui/RenderImGui.h>
+#include <vsgImGui/SendEventsToImGui.h>
 #include <vsgXchange/all.h>
 
 #include "CigiEntityCtrlV4.h"
@@ -893,6 +897,7 @@ void Engine::resetGraphicsResources()
     _frameStatsText = {};
     _frameStatsLabel = {};
     _frameStatsSwitch = {};
+    _cameraDebugSwitch = {};
 }
 
 bool Engine::createVulkanDevice(int& queueFamily)
@@ -1030,10 +1035,13 @@ vsg::ref_ptr<vsg::CommandGraph> Engine::buildCommandGraph(
     _frameStatsText = {};
     _frameStatsLabel = {};
     _frameStatsSwitch = {};
+    _cameraDebugSwitch = {};
     _lastFrameSeconds = 0.0;
 
     if (_window)
     {
+        // ImGui 先吃事件，面板上拖数字时 Trackball 不再跟着转。
+        _viewer->addEventHandler(vsgImGui::SendEventsToImGui::create());
         _viewer->addEventHandler(vsg::CloseHandler::create(_viewer));
         _viewer->addEventHandler(vsg::Trackball::create(camera, ellipsoidModel));
 
@@ -1063,6 +1071,20 @@ vsg::ref_ptr<vsg::CommandGraph> Engine::buildCommandGraph(
             // HUD 文本管线已禁用深度测试/写入，无需中间通道深度清除。
             windowRenderGraph->addChild(vsg::View::create(hud.camera, hud.visibility));
         }
+
+        auto cameraDebugUi = CameraDebugUi::create();
+        cameraDebugUi->camera = camera;
+        cameraDebugUi->ellipsoidModel = ellipsoidModel;
+        cameraDebugUi->lastFrameSeconds = &_lastFrameSeconds;
+        _cameraDebugSwitch = vsg::Switch::create();
+        _cameraDebugSwitch->addChild(false, cameraDebugUi);
+        auto renderImGui = vsgImGui::RenderImGui::create(_window);
+        renderImGui->addChild(_cameraDebugSwitch);
+        windowRenderGraph->addChild(renderImGui);
+
+        auto cameraDebugHandler = CameraDebugHandler::create();
+        cameraDebugHandler->visibility = _cameraDebugSwitch;
+        _viewer->addEventHandler(cameraDebugHandler);
 
         auto commandGraph = vsg::CommandGraph::create(_window);
         commandGraph->addChild(windowRenderGraph);

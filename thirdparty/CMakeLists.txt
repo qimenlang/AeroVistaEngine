@@ -3,7 +3,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/UseVulkanSdkGlslang.cmake)
 
 add_subdirectory(vsg)
 add_subdirectory(vsgXchange)
-#add_subdirectory(vsgImGui)
+add_subdirectory(vsgImGui)
 add_subdirectory(cigi)
 if(AEROVISTA_BUILD_VSG_EXAMPLES)
     add_subdirectory(vsgExamples)

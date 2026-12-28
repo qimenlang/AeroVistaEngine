@@ -155,6 +155,7 @@ private:
     vsg::ref_ptr<vsg::Text> _frameStatsText;
     vsg::ref_ptr<vsg::stringValue> _frameStatsLabel;
     vsg::ref_ptr<vsg::Switch> _frameStatsSwitch;
+    vsg::ref_ptr<vsg::Switch> _cameraDebugSwitch;
 
     /// 最近收到的 Host→IG 测试报文类名（viewhost testtcp/testudp 报文自检，HUD 显示）。
     std::string _lastReceivedPacketName;

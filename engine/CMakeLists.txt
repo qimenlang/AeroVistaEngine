@@ -23,7 +23,9 @@ add_library(vsgEngineLib STATIC
     source/function/entity/Entity.cpp
     source/function/driver/CameraDriver.cpp
     source/function/handler/FrameStatsHandler.cpp
+    source/function/handler/CameraDebugHandler.cpp
     source/function/handler/PacketProbeHandler.cpp
+    source/function/ui/CameraDebugUi.cpp
     source/function/scene/ShaderCube.cpp
     source/function/scene/GroundGrid.cpp
     source/function/scene/InstanceAttach.cpp
@@ -42,6 +44,7 @@ target_link_libraries(vsgEngineLib
     PUBLIC
         vsg::vsg
         vsgXchange::vsgXchange
+        vsgImGui::vsgImGui
         aerovistaSync
         AeroVistaConfig
 )
