@@ -1124,7 +1124,7 @@ SCENARIO("Host readymap vs IG inject-WGS84 radius mismatch makes ECEF follow dis
         REQUIRE(vsg::length(hostEcef - igEcefSameLla) > 0.5);
 
         // requireConnectedIg=false 时握手失败会静默继续，而 `IgSync::connect` 内部重试
-        // （TCP×16、握手×8）在 Windows 下仍可能因 UDP_SYNC_ACK 偶发丢包耗尽（多通道同步模块设计.md §9 P1）。
+        // （TCP×4、握手×2）在 Windows 下仍可能因 UDP_SYNC_ACK 偶发丢包耗尽（多通道同步模块设计.md §9 P1）。
         // 测试侧持续重连直到 A 与 B 全部 ready，用反复 connect 兜住单次重试耗尽的问题。
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(5000);
         while (std::chrono::steady_clock::now() < deadline)

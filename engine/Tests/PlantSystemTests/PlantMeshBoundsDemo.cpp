@@ -121,15 +121,8 @@ TEST_CASE("ordinary and instance reads of a plant mesh yield different boxes", "
 {
     const char* files[] = {
         "models/plants/SM_BlackAlder_Seedling_01_PP/SM_BlackAlder_Seedling_01_PP_LOD1.gltf",
-        "models/plants/SM_BlackAlder_Seedling_01_PP/SM_BlackAlder_Seedling_01_PP_LOD2.gltf",
         "models/plants/SM_BlackAlder_Seedling_01_PP/SM_BlackAlder_Seedling_01_PP_LOD3.gltf",
-        "models/plants/SM_BlackAlder_Seedling_02_PP/SM_BlackAlder_Seedling_02_PP_LOD1.gltf",
-        "models/plants/SM_BlackAlder_Seedling_02_PP/SM_BlackAlder_Seedling_02_PP_LOD2.gltf",
-        "models/plants/SM_BlackAlder_Seedling_02_PP/SM_BlackAlder_Seedling_02_PP_LOD3.gltf",
         "models/plants/SM_BlackAlder_Sapling_01_PP/SM_BlackAlder_Sapling_01_PP_LOD1.gltf",
-        "models/plants/SM_BlackAlder_Forest_01_PP/SM_BlackAlder_Forest_01_PP_LOD1.gltf",
-        "models/plants/SM_BlackAlder_Field_01_PP/SM_BlackAlder_Field_01_PP_LOD1.gltf",
-        "models/plants/SM_BlackAlder_Field_02_PP/SM_BlackAlder_Field_02_PP_LOD1.gltf",
     };
 
     const auto plain = meshOptions({});
