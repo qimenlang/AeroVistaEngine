@@ -4,6 +4,7 @@
 #include "function/driver/CameraDriver.h"
 #include "function/handler/FrameStatsHandler.h"
 #include "function/handler/PacketProbeHandler.h"
+#include "function/plants/ImpostorAttach.h"
 #include "function/plants/PlantSystemAttach.h"
 #include "function/scene/GroundGrid.h"
 
@@ -767,7 +768,10 @@ bool Engine::init()
 
     // attachInstanceModel(*_mainScene, ellipsoidModel(), _options);
     //attachLodModel(*_mainScene, ellipsoidModel(), _options);
-    attachPlantsSystem(*_mainScene, ellipsoidModel(), loadConfiguredPlantSpecies(), _options);
+    // 本阶段先看 Field_01 八面体卡片，网格植被以后再挂回去。
+    // attachPlantsSystem(*_mainScene, ellipsoidModel(), loadConfiguredPlantSpecies(), _options);
+    if (!attachImpostorField01(*_mainScene, _options))
+        std::cerr << "[impostor] attach Field_01 failed; scene continues without the card" << std::endl;
 
     if (!attachConfiguredGroundGrid())
         return false;

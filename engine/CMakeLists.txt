@@ -31,6 +31,7 @@ add_library(vsgEngineLib STATIC
     source/function/plants/PlantGroup.cpp
     source/function/plants/PlantConfig.cpp
     source/function/plants/PlantSystemAttach.cpp
+    source/function/plants/ImpostorAttach.cpp
 )
 
 target_include_directories(vsgEngineLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/source)

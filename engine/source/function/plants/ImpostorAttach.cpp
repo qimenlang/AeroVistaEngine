@@ -1,0 +1,290 @@
+#include "function/plants/ImpostorAttach.h"
+
+#include <vsg/core/Array.h>
+#include <vsg/io/read.h>
+#include <vsg/nodes/InstanceNode.h>
+#include <vsg/nodes/MatrixTransform.h>
+#include <vsg/nodes/StateGroup.h>
+#include <vsg/nodes/VertexIndexDraw.h>
+#include <vsg/state/BufferInfo.h>
+#include <vsg/state/RasterizationState.h>
+#include <vsg/state/Sampler.h>
+#include <vsg/utils/ComputeBounds.h>
+#include <vsg/utils/GraphicsPipelineConfigurator.h>
+#include <vsg/utils/ShaderCompiler.h>
+#include <vsg/utils/ShaderSet.h>
+
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <optional>
+#include <sstream>
+#include <string>
+
+#ifndef RESOURCE_DIR
+#    define RESOURCE_DIR "."
+#endif
+
+namespace
+{
+    constexpr float framesXY = 12.0f;
+    constexpr float alphaCutoff = 0.5f;
+    constexpr float metallic = 0.0f;
+    constexpr float roughness = 0.6f;
+    constexpr float specular = 0.098f;
+    constexpr float framePixels = 256.0f;
+
+    const vsg::Path speciesDir = vsg::Path("models/plants/SM_BlackAlder_Field_01_PP");
+
+    class ImpostorAnchor : public vsg::Inherit<vsg::MatrixTransform, ImpostorAnchor>
+    {
+    public:
+        ImpostorAnchor() = default;
+
+        void accept(vsg::Visitor& visitor) override
+        {
+            visitor.apply(static_cast<vsg::MatrixTransform&>(*this));
+        }
+
+        // 启动包围盒不纳入这棵调试树，避免改掉无 camera.pose 时的默认相机。
+        void accept(vsg::ConstVisitor& visitor) const override
+        {
+            if (dynamic_cast<const vsg::ComputeBounds*>(&visitor))
+                return;
+            visitor.apply(static_cast<const vsg::MatrixTransform&>(*this));
+        }
+
+        void accept(vsg::RecordTraversal& visitor) const override
+        {
+            visitor.apply(static_cast<const vsg::MatrixTransform&>(*this));
+        }
+    };
+
+    std::optional<std::string> readTextFile(const vsg::Path& path)
+    {
+        std::ifstream in(std::filesystem::path(path.string()));
+        if (!in)
+            return std::nullopt;
+        std::ostringstream oss;
+        oss << in.rdbuf();
+        std::string text = oss.str();
+        if (text.size() >= 3 &&
+            static_cast<unsigned char>(text[0]) == 0xEF &&
+            static_cast<unsigned char>(text[1]) == 0xBB &&
+            static_cast<unsigned char>(text[2]) == 0xBF)
+        {
+            text.erase(0, 3);
+        }
+        return text;
+    }
+
+    vsg::ref_ptr<vsg::ShaderStage> loadCompiledStage(VkShaderStageFlagBits stage, const vsg::Path& path,
+                                                     vsg::ref_ptr<vsg::Options> options)
+    {
+        const auto source = readTextFile(path);
+        if (!source)
+        {
+            std::cerr << "[impostor] failed to read " << path << std::endl;
+            return {};
+        }
+
+        auto compiler = vsg::ShaderCompiler::create();
+        if (!compiler->supported())
+        {
+            std::cerr << "[impostor] VSG_SUPPORTS_ShaderCompiler is 0; glslang wrap missing" << std::endl;
+            return {};
+        }
+
+        auto shader = vsg::ShaderStage::create(stage, "main", *source);
+        if (!compiler->compile(shader, {}, options))
+        {
+            std::cerr << "[impostor] GLSL compile failed: " << path << std::endl;
+            return {};
+        }
+        return shader;
+    }
+
+    vsg::ref_ptr<vsg::Options> instanceOptions(vsg::ref_ptr<vsg::Options> options)
+    {
+        auto copy = vsg::Options::create(*options);
+        copy->instanceNodeHint = vsg::Options::INSTANCE_TRANSLATIONS | vsg::Options::INSTANCE_ROTATIONS |
+                                 vsg::Options::INSTANCE_SCALES;
+        return copy;
+    }
+
+    vsg::dbox localMeshBounds(const vsg::ref_ptr<vsg::Node>& mesh)
+    {
+        auto probe = vsg::InstanceNode::create();
+        probe->child = mesh;
+        probe->translations = vsg::BufferInfo::create(vsg::vec3Array::create(1));
+        probe->rotations = vsg::BufferInfo::create(vsg::quatArray::create(1, vsg::quat{0.0f, 0.0f, 0.0f, 1.0f}));
+        probe->scales = vsg::BufferInfo::create(vsg::vec3Array::create(1, vsg::vec3{1.0f, 1.0f, 1.0f}));
+        probe->firstInstance = 0;
+        probe->instanceCount = 1;
+
+        vsg::ComputeBounds bounds;
+        probe->accept(bounds);
+        return bounds.bounds;
+    }
+
+    vsg::ref_ptr<vsg::Data> loadAtlas(const vsg::Path& path, vsg::ref_ptr<vsg::Options> options, VkFormat format)
+    {
+        auto data = vsg::read_cast<vsg::Data>(path, options);
+        if (!data)
+        {
+            std::cerr << "[impostor] failed to read atlas " << path << std::endl;
+            return {};
+        }
+        data->properties.format = format;
+        return data;
+    }
+
+    vsg::ref_ptr<vsg::Sampler> atlasSampler()
+    {
+        auto sampler = vsg::Sampler::create();
+        sampler->addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+        sampler->addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+        sampler->magFilter = VK_FILTER_LINEAR;
+        sampler->minFilter = VK_FILTER_LINEAR;
+        return sampler;
+    }
+
+    vsg::ref_ptr<vsg::ShaderSet> createImpostorShaderSet(vsg::ref_ptr<vsg::ShaderStage> vertex,
+                                                         vsg::ref_ptr<vsg::ShaderStage> fragment)
+    {
+        auto shaderSet = vsg::ShaderSet::create(vsg::ShaderStages{vertex, fragment});
+        shaderSet->addAttributeBinding("inPosition", "", 0, VK_FORMAT_R32G32B32_SFLOAT, {});
+        shaderSet->addDescriptorBinding("lightData", "", 0, 0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1,
+                                        VK_SHADER_STAGE_FRAGMENT_BIT, {});
+        shaderSet->addDescriptorBinding("baseColorMap", "", 1, 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1,
+                                        VK_SHADER_STAGE_FRAGMENT_BIT, {});
+        shaderSet->addDescriptorBinding("normalMap", "", 1, 1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1,
+                                        VK_SHADER_STAGE_FRAGMENT_BIT, {});
+        shaderSet->addDescriptorBinding("impostorParams", "", 1, 2, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1,
+                                        VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, {});
+        shaderSet->addPushConstantRange("pc", "", VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 128);
+        shaderSet->customDescriptorSetBindings.push_back(vsg::ViewDependentStateBinding::create(0));
+        return shaderSet;
+    }
+
+    vsg::ref_ptr<vsg::Node> createCard(float cardSize)
+    {
+        const float half = 0.5f * cardSize;
+        auto vertices = vsg::vec3Array::create({
+            {-half, -half, 0.0f},
+            {half, -half, 0.0f},
+            {half, half, 0.0f},
+            {-half, half, 0.0f},
+        });
+        auto indices = vsg::ushortArray::create({0, 1, 2, 0, 2, 3});
+
+        auto draw = vsg::VertexIndexDraw::create();
+        draw->assignArrays({vertices});
+        draw->assignIndices(indices);
+        draw->indexCount = 6;
+        draw->instanceCount = 1;
+        return draw;
+    }
+
+    vsg::ref_ptr<vsg::StateGroup> createImpostorState(vsg::ref_ptr<vsg::ShaderSet> shaderSet,
+                                                      vsg::ref_ptr<vsg::Data> baseColor,
+                                                      vsg::ref_ptr<vsg::Data> normal,
+                                                      const vsg::vec4& pivotAndSize,
+                                                      vsg::ref_ptr<vsg::Options> options)
+    {
+        auto configurator = vsg::GraphicsPipelineConfigurator::create(shaderSet);
+        auto sampler = atlasSampler();
+        if (!configurator->assignTexture("baseColorMap", baseColor, sampler) ||
+            !configurator->assignTexture("normalMap", normal, sampler))
+        {
+            std::cerr << "[impostor] failed to assign atlas textures" << std::endl;
+            return {};
+        }
+
+        auto params = vsg::vec4Array::create(3);
+        params->set(0, pivotAndSize);
+        params->set(1, vsg::vec4{framesXY, alphaCutoff, metallic, roughness});
+        params->set(2, vsg::vec4{specular, framePixels, 0.0f, 0.0f});
+        if (!configurator->assignDescriptor("impostorParams", params))
+        {
+            std::cerr << "[impostor] failed to assign impostor params" << std::endl;
+            return {};
+        }
+
+        vsg::DataList arrays;
+        auto vertices = vsg::vec3Array::create(4);
+        if (!configurator->assignArray(arrays, "inPosition", VK_VERTEX_INPUT_RATE_VERTEX, vertices))
+        {
+            std::cerr << "[impostor] failed to assign card vertices" << std::endl;
+            return {};
+        }
+
+        struct DisableCull : public vsg::Visitor
+        {
+            void apply(vsg::Object& object) override { object.traverse(*this); }
+            void apply(vsg::RasterizationState& rs) override { rs.cullMode = VK_CULL_MODE_NONE; }
+        } disableCull;
+        configurator->accept(disableCull);
+
+        if (options->sharedObjects)
+            options->sharedObjects->share(configurator, [](auto gpc) { gpc->init(); });
+        else
+            configurator->init();
+
+        auto stateGroup = vsg::StateGroup::create();
+        configurator->copyTo(stateGroup, options->sharedObjects);
+        return stateGroup;
+    }
+} // namespace
+
+bool attachImpostorField01(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options)
+{
+    const vsg::Path resourceRoot(RESOURCE_DIR);
+    const vsg::Path lod1Path = resourceRoot / speciesDir / "SM_BlackAlder_Field_01_PP_LOD1.gltf";
+    auto mesh = vsg::read(lod1Path, instanceOptions(options)).cast<vsg::Node>();
+    if (!mesh)
+    {
+        std::cerr << "[impostor] failed to read LOD1 " << lod1Path << std::endl;
+        return false;
+    }
+
+    const vsg::dbox bounds = localMeshBounds(mesh);
+    if (!bounds.valid())
+    {
+        std::cerr << "[impostor] LOD1 bounds invalid" << std::endl;
+        return false;
+    }
+
+    const vsg::dvec3 pivot = (bounds.min + bounds.max) * 0.5;
+    const float cardSize = static_cast<float>(vsg::length(bounds.max - bounds.min));
+    if (cardSize <= 0.0f)
+    {
+        std::cerr << "[impostor] LOD1 diagonal is 0" << std::endl;
+        return false;
+    }
+
+    auto vertex = loadCompiledStage(VK_SHADER_STAGE_VERTEX_BIT, resourceRoot / "shaders/impostor.vert", options);
+    auto fragment = loadCompiledStage(VK_SHADER_STAGE_FRAGMENT_BIT, resourceRoot / "shaders/impostor.frag", options);
+    if (!vertex || !fragment)
+        return false;
+
+    auto baseColor = loadAtlas(resourceRoot / speciesDir / "T_Impostor_BaseColor_Field_01_Summer.png", options,
+                               VK_FORMAT_R8G8B8A8_SRGB);
+    auto normal = loadAtlas(resourceRoot / speciesDir / "T_Impostor_Normal_Field_01_Summer.png", options,
+                            VK_FORMAT_R8G8B8A8_UNORM);
+    if (!baseColor || !normal)
+        return false;
+
+    const vsg::vec4 pivotAndSize{static_cast<float>(pivot.x), static_cast<float>(pivot.y), static_cast<float>(pivot.z),
+                                 cardSize};
+    auto stateGroup = createImpostorState(createImpostorShaderSet(vertex, fragment), baseColor, normal, pivotAndSize, options);
+    if (!stateGroup)
+        return false;
+
+    stateGroup->addChild(createCard(cardSize));
+
+    auto anchor = ImpostorAnchor::create();
+    anchor->addChild(stateGroup);
+    scene.addChild(anchor);
+    return true;
+}
