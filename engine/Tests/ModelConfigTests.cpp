@@ -11,6 +11,7 @@
 #include "CigiEntityCtrlV4.h"
 #include "CigiEntityPositionCtrlV4.h"
 #include "Testutil.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
@@ -831,6 +832,42 @@ SCENARIO("init continues when one entity model fails to load",
                 REQUIRE(engine.findEntity(1));
                 REQUIRE_FALSE(engine.findEntity(2));
                 REQUIRE(engine.entitySize() == 1);
+            }
+        }
+    }
+}
+
+// =============================================================================
+// 实体目录文件读失败时，无参 init 仍成功，并回落到通道 model 单模型装配
+// （实体管理设计.md §10，码 ENT-02-entities-file-fallback）。
+// 解析层仍拒绝缺文件（CFG-entities-reject-missing-key）；本条只验 Engine::init()。
+// 回落后不走实体表，故 entitySize 为 0。不验收场景子节点数。
+// =============================================================================
+SCENARIO("config init falls back to the channel model when the entities file cannot be loaded",
+         "[acceptance][config][entities][negative][ENT-02-entities-file-fallback]")
+{
+    GIVEN("a channel config whose entitiesFilePath does not exist, and a valid channel model")
+    {
+        const auto missingEntities =
+            (std::filesystem::temp_directory_path() / "ave_missing_entities_init.json").string();
+        std::string entitiesPath = missingEntities;
+        std::replace(entitiesPath.begin(), entitiesPath.end(), '\\', '/');
+        const TempConfigFile file(std::string(R"({ "entitiesFilePath": ")") + entitiesPath + R"(", "model": ")" + kLz +
+                                  R"(", "viewDefinition": { "vfov": 30.0, "near": 1.0, "far": 1000.0, "window": { "posX": 0, "posY": 0, "width": 640, "height": 480 } } })");
+        Engine engine;
+        engine.extent = {640, 480};
+        engine.showWindow = false;
+        REQUIRE(engine.loadConfig(file.path()));
+
+        WHEN("the engine initializes")
+        {
+            THEN("init succeeds, the entity table stays empty, and graphics are ready")
+            {
+                REQUIRE(engine.init());
+                REQUIRE(engine.entitySize() == 0);
+                REQUIRE(engine.mainScene());
+                REQUIRE(engine.hasGraphics());
+                REQUIRE(engine.mainCamera());
             }
         }
     }

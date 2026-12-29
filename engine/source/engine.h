@@ -43,6 +43,7 @@ public:
     bool loadConfig(const std::string& path);
 
     /// 从当前 `config` 初始化（同步 + 图形）。
+    /// 场景 / 目录 / 网格 / sync 失败只打日志并继续；图形阶段失败才返回 false。
     bool init();
     bool init(const vsg::Path& modelPath);
     bool init(const vsg::Path& modelPath, const std::optional<aerovista::sync::IgConfig>& igConfig);
@@ -114,6 +115,7 @@ private:
     void registerIgCallbacks();
     bool initSceneFromEntities(const std::vector<EntityConfig>& entities);
     bool initSceneFromConfig(const std::vector<EntityConfig>& entities);
+    void ensureConfiguredScene();
     bool ensureEllipsoidModel();
     bool attachConfiguredGroundGrid();
     void applyCameraPoseFromConfig();

@@ -66,10 +66,11 @@ TEST_CASE("groundGrid line count is cells-across plus one",
 }
 
 // =============================================================================
-// 配置了地面网格但场景没有椭球时，init 失败（多通道同步验收测量设计.md §7，码 MEAS-seam-grid）。
-// 不验网格几何。
+// 配置了地面网格但场景没有椭球时，无参 init 仍成功
+// （多通道同步验收测量设计.md §7，码 MEAS-seam-grid）。
+// 本条暂时只验收 init 成功。lz 模型本身无椭球，且不打开 injectEllipsoidIfMissing。
 // =============================================================================
-TEST_CASE("groundGrid without EllipsoidModel fails init",
+TEST_CASE("groundGrid without EllipsoidModel still lets init succeed",
           "[unit][sync][meas][MEAS-seam-grid]")
 {
     const TempConfigFile file(std::string(R"({ "groundGrid": { )") + kGridLlaJson + " }, " + kMinimalModel + ", " +
@@ -77,7 +78,7 @@ TEST_CASE("groundGrid without EllipsoidModel fails init",
     Engine engine;
     REQUIRE(engine.loadConfig(file.path()));
     engine.showWindow = false;
-    REQUIRE_FALSE(engine.init());
+    REQUIRE(engine.init());
 }
 
 // =============================================================================

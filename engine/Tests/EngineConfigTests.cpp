@@ -810,9 +810,11 @@ SCENARIO("IG-only omitting requireConnectedIg defaults to false and can init whe
 }
 
 // =============================================================================
-// requireConnectedIg 为 true 且 Host 未起时，init 失败（多通道同步模块设计.md §11，码 CFG-ig-require-true-fail）。
+// requireConnectedIg 为 true 且 Host 未起时，无参 init 仍成功，但 IG 未连上
+// （多通道同步模块设计.md §11，码 CFG-ig-require-true-fail）。
+// 码名保留不改。不验收 hasIg()：连失败时可以不留下 IgSync。程序化 initSync 不在本条范围。
 // =============================================================================
-SCENARIO("IG-only with requireConnectedIg true fails init when Host is down", "[acceptance][config][CFG-ig-require-true-fail]")
+SCENARIO("IG-only with requireConnectedIg true still inits when Host is down", "[acceptance][config][CFG-ig-require-true-fail]")
 {
     GIVEN("an IG-only config that requires a successful connect")
     {
@@ -825,9 +827,11 @@ SCENARIO("IG-only with requireConnectedIg true fails init when Host is down", "[
 
         WHEN("the Engine initializes without a Host")
         {
-            THEN("init fails")
+            THEN("init succeeds and the IG is not linked")
             {
-                REQUIRE_FALSE(engine.init());
+                REQUIRE(engine.init());
+                REQUIRE_FALSE(engine.igLinked());
+                REQUIRE(engine.hasGraphics());
             }
         }
     }

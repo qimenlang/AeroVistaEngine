@@ -631,7 +631,36 @@ bool Engine::initSceneFromConfig(const std::vector<EntityConfig>& entities)
 {
     if (!entities.empty())
         return initSceneFromEntities(entities);
+    if (config.model.empty())
+        return false;
     return initSceneMode(vsg::Path(RESOURCE_DIR) / config.model);
+}
+
+void Engine::ensureConfiguredScene()
+{
+    // 没有实体且没有 model 时不加载模型。目录读失败且写了 model 时，仍走通道 model。
+    std::vector<EntityConfig> entities;
+    if (!config.entitiesFilePath.empty())
+    {
+        std::string entitiesError;
+        if (!loadEntitiesFile(resolveResourcePath(config.entitiesFilePath), entities, &entitiesError))
+        {
+            std::cerr << "[config] load entities file failed: " << entitiesError << std::endl;
+            entities.clear();
+        }
+    }
+
+    if (!entities.empty() || !config.model.empty())
+    {
+        if (initSceneFromConfig(entities))
+            return;
+        std::cerr << "[scene] init scene failed; continuing with an empty scene" << std::endl;
+    }
+
+    if (!_options)
+        setupOptions(_options);
+    _mainScene = vsg::Group::create();
+    ensureEllipsoidModel();
 }
 
 bool Engine::attachConfiguredGroundGrid()
@@ -753,22 +782,11 @@ bool Engine::init()
 {
     // 顺序（实体管理设计.md §8）：applyConfig → reset → 场景构建 → 植被实例 → 接缝网格 → initSync → Graphics。
     // 场景先于 sync，保证收 EntityCtrl 时 _entityMap 已建；Graphics 依赖 _scene，放最后。
+    // 无参路径：目录 / 场景 / 网格 / sync 失败只打日志；图形阶段失败才让 init 失败。
     resetGraphicsResources();
+    _mainScene = {};
 
-    // 实体目录文件（entitiesFilePath）非空 → loadEntitiesFile 解析实体列表走实体装配；否则单模型。
-    std::vector<EntityConfig> entities;
-    if (!config.entitiesFilePath.empty())
-    {
-        std::string entitiesError;
-        if (!loadEntitiesFile(resolveResourcePath(config.entitiesFilePath), entities, &entitiesError))
-        {
-            std::cerr << "[config] load entities file failed: " << entitiesError << std::endl;
-            return false;
-        }
-    }
-
-    if (!initSceneFromConfig(entities))
-        return false;
+    ensureConfiguredScene();
 
     // attachInstanceModel(*_mainScene, ellipsoidModel(), _options);
     //attachLodModel(*_mainScene, ellipsoidModel(), _options);
@@ -778,10 +796,10 @@ bool Engine::init()
         std::cerr << "[impostor] attach Field_01 failed; scene continues without the card" << std::endl;
 
     if (!attachConfiguredGroundGrid())
-        return false;
+        std::cerr << "[config] groundGrid attach failed; scene continues without the grid" << std::endl;
 
     if (!initSync(config.igConfig, config.viewDefinition))
-        return false;
+        std::cerr << "[sync] initSync failed; engine continues without IG" << std::endl;
 
     try
     {
