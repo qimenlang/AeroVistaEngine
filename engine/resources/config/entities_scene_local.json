@@ -1,2 +1,15 @@
 ﻿{
+  "entities": [
+    {
+      "id": 1,
+      "name": "field01_lod1",
+      "model": "models/plants/SM_BlackAlder_Field_01_PP/SM_BlackAlder_Field_01_PP_LOD1.gltf",
+      "pose": {
+        "local": {
+          "position": [-5.0, 0.0, 0.0],
+          "eulerYprDeg": [0.0, 0.0, 0.0]
+        }
+      }
+    }
+  ]
 }

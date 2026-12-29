@@ -1,5 +1,7 @@
 #include "function/scene/InstanceAttach.h"
 
+#include <vsg/utils/SharedObjects.h>
+
 #include <array>
 #include <iostream>
 #include <string>
@@ -398,7 +400,9 @@ void attachInstanceModel(vsg::Group& scene, vsg::ref_ptr<vsg::EllipsoidModel> el
     }
 
     // 不改调用方的 Options，避免实体加载也被打开 instanceNodeHint。
+    // 实例读入会把变换写进顶点。另建 SharedObjects，避免改到普通实体已经装入的同路径网格。
     auto instanceOptions = vsg::Options::create(*options);
+    instanceOptions->sharedObjects = vsg::SharedObjects::create();
     instanceOptions->instanceNodeHint = vsg::Options::INSTANCE_TRANSLATIONS | vsg::Options::INSTANCE_ROTATIONS |
                                         vsg::Options::INSTANCE_SCALES;
 

@@ -2,11 +2,9 @@
 
 #include <vsg/core/Array.h>
 #include <vsg/io/read.h>
-#include <vsg/nodes/InstanceNode.h>
 #include <vsg/nodes/MatrixTransform.h>
 #include <vsg/nodes/StateGroup.h>
 #include <vsg/nodes/VertexIndexDraw.h>
-#include <vsg/state/BufferInfo.h>
 #include <vsg/state/RasterizationState.h>
 #include <vsg/state/Sampler.h>
 #include <vsg/utils/ComputeBounds.h>
@@ -104,26 +102,12 @@ namespace
         return shader;
     }
 
-    vsg::ref_ptr<vsg::Options> instanceOptions(vsg::ref_ptr<vsg::Options> options)
-    {
-        auto copy = vsg::Options::create(*options);
-        copy->instanceNodeHint = vsg::Options::INSTANCE_TRANSLATIONS | vsg::Options::INSTANCE_ROTATIONS |
-                                 vsg::Options::INSTANCE_SCALES;
-        return copy;
-    }
-
     vsg::dbox localMeshBounds(const vsg::ref_ptr<vsg::Node>& mesh)
     {
-        auto probe = vsg::InstanceNode::create();
-        probe->child = mesh;
-        probe->translations = vsg::BufferInfo::create(vsg::vec3Array::create(1));
-        probe->rotations = vsg::BufferInfo::create(vsg::quatArray::create(1, vsg::quat{0.0f, 0.0f, 0.0f, 1.0f}));
-        probe->scales = vsg::BufferInfo::create(vsg::vec3Array::create(1, vsg::vec3{1.0f, 1.0f, 1.0f}));
-        probe->firstInstance = 0;
-        probe->instanceCount = 1;
-
+        // CullNode 上的球会把盒子撑大。卡片要的是网格顶点变换后的紧包围盒。
         vsg::ComputeBounds bounds;
-        probe->accept(bounds);
+        bounds.useNodeBounds = false;
+        mesh->accept(bounds);
         return bounds.bounds;
     }
 
@@ -241,7 +225,9 @@ bool attachImpostorField01(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options
 {
     const vsg::Path resourceRoot(RESOURCE_DIR);
     const vsg::Path lod1Path = resourceRoot / speciesDir / "SM_BlackAlder_Field_01_PP_LOD1.gltf";
-    auto mesh = vsg::read(lod1Path, instanceOptions(options)).cast<vsg::Node>();
+    // 这里只量 LOD1 包围盒，不画这份网格。普通读入即可；实例提示会把轴向变换写进顶点，
+    // 引擎 Options 的 SharedObjects 会让这次写入改到已经装进场景的实体网格。
+    auto mesh = vsg::read(lod1Path, options).cast<vsg::Node>();
     if (!mesh)
     {
         std::cerr << "[impostor] failed to read LOD1 " << lod1Path << std::endl;
@@ -284,6 +270,8 @@ bool attachImpostorField01(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options
     stateGroup->addChild(createCard(cardSize));
 
     auto anchor = ImpostorAnchor::create();
+    // 调试对照：高模实体在 (-3, 0, 0)，卡片放在 (3, 0, 0)。
+    anchor->matrix = vsg::translate(5.0, 0.0, 0.0);
     anchor->addChild(stateGroup);
     scene.addChild(anchor);
     return true;

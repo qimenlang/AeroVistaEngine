@@ -6,6 +6,7 @@
 #include <vsg/io/read.h>
 #include <vsg/nodes/MatrixTransform.h>
 #include <vsg/utils/ComputeBounds.h>
+#include <vsg/utils/SharedObjects.h>
 
 #include <algorithm>
 #include <vector>
@@ -53,7 +54,9 @@ namespace
     {
         // 不改调用方的 Options，避免实体加载也被打开实例提示。
         // InstanceNode 只绘制 InstanceDraw，读 glTF 时必须带上这份提示。
+        // 实例读入会把变换写进顶点。另建 SharedObjects，避免改到普通实体已经装入的同路径网格。
         auto copy = vsg::Options::create(*options);
+        copy->sharedObjects = vsg::SharedObjects::create();
         copy->instanceNodeHint = vsg::Options::INSTANCE_TRANSLATIONS | vsg::Options::INSTANCE_ROTATIONS |
                                  vsg::Options::INSTANCE_SCALES;
         return copy;

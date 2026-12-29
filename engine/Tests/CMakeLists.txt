@@ -8,6 +8,7 @@ set(SOURCES
     SyncCommandTests.cpp
     EngineConfigTests.cpp
     ModelConfigTests.cpp
+    EngineLoadTests.cpp
     ShaderCubeTests.cpp
     GroundGridTests.cpp
     PlantSystemTests/PlantSystemTests.cpp

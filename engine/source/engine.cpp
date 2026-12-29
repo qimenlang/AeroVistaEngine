@@ -7,6 +7,7 @@
 #include "function/handler/PacketProbeHandler.h"
 #include "function/plants/ImpostorAttach.h"
 #include "function/plants/PlantSystemAttach.h"
+#include "function/scene/CoordinateAxes.h"
 #include "function/scene/GroundGrid.h"
 #include "function/ui/CameraDebugUi.h"
 
@@ -772,6 +773,8 @@ bool Engine::init()
     // attachPlantsSystem(*_mainScene, ellipsoidModel(), loadConfiguredPlantSpecies(), _options);
     if (!attachImpostorField01(*_mainScene, _options))
         std::cerr << "[impostor] attach Field_01 failed; scene continues without the card" << std::endl;
+
+    _mainScene->addChild(createCoordinateAxes(_options));
 
     if (!attachConfiguredGroundGrid())
         std::cerr << "[config] groundGrid attach failed; scene continues without the grid" << std::endl;

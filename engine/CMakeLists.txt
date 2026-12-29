@@ -28,6 +28,7 @@ add_library(vsgEngineLib STATIC
     source/function/ui/CameraDebugUi.cpp
     source/function/scene/ShaderCube.cpp
     source/function/scene/GroundGrid.cpp
+    source/function/scene/CoordinateAxes.cpp
     source/function/scene/InstanceAttach.cpp
     source/function/scene/LodAttach.cpp
     source/function/plants/PlantGroup.cpp
