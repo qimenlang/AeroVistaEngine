@@ -80,7 +80,7 @@ jobs:
         run: ctest --preset ${{ matrix.preset }} --output-on-failure
 
   # Mirrors the local clang-Ninja toolchain: clang frontend + MSVC STL/link.exe.
-  # Requires LLVM >= 20 on windows-latest (VS18 STL demands Clang 20+; STL1000).
+  # Requires LLVM >= 22 on windows-latest (VS18 STL demands Clang 22+; STL1000).
   build-clang:
     name: ci-clang
     needs: clang-format
@@ -123,7 +123,12 @@ jobs:
       - name: Install LLVM (clang + clang-tidy)
         uses: KyleMayes/install-llvm-action@v2
         with:
-          version: "20.1"
+          # @v2 assets.json currently stops at 21.1.8; pin the official 22.1.8 installer.
+          version: "22.1.8"
+          force-url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/LLVM-22.1.8-win64.exe"
+
+      - name: Verify Clang
+        run: clang++ --version
 
       - name: Setup CMake
         uses: lukka/get-cmake@latest
