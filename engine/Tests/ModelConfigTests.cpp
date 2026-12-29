@@ -334,9 +334,8 @@ namespace
         auto lookAt = engine.mainCamera()->viewMatrix.cast<vsg::LookAt>();
         REQUIRE(lookAt);
         requireFiniteLookAt(*lookAt);
-        auto ep = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-        REQUIRE(ep);
-        REQUIRE(ep->ellipsoidModel);
+        REQUIRE(engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>());
+        REQUIRE(engine.ellipsoidModel());
 
         REQUIRE(vsg::length(lookAt->eye - expectedEye) < 1.0); // metre-scale ECEF
         REQUIRE(vsg::length(lookAt->center - centre) < 1.0);
@@ -1320,7 +1319,7 @@ SCENARIO("local camera pose from config matches LookAt",
 
 // =============================================================================
 // 椭球相机用椭球那一半 pose，不用局部那一半（位姿配置设计.md §7，码 CAM-ellipsoid-config-lookat）。
-// 两半故意不同。投影是 EllipsoidPerspective。
+// 两半故意不同。投影是 Perspective，椭球取自场景。
 // =============================================================================
 SCENARIO("ellipsoid camera pose matches EllipsoidPose not LocalPose",
          "[acceptance][config][pose][ellipsoid][camera][CAM-ellipsoid-config-lookat]")
@@ -1336,15 +1335,14 @@ SCENARIO("ellipsoid camera pose matches EllipsoidPose not LocalPose",
         Engine engine;
         initOffscreen(engine, cfg.cfgFile->path());
         REQUIRE(engine.ellipsoidModel());
-        auto ep = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-        REQUIRE(ep);
-        REQUIRE(ep->ellipsoidModel);
+        REQUIRE(engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>());
+        REQUIRE(engine.ellipsoidModel());
 
         WHEN("the main camera LookAt is inspected")
         {
             THEN("LookAt matches the ellipsoid half (lla + ENU YPR), not the local half")
             {
-                requireLookAtMatchesLlaPose(engine, *ep->ellipsoidModel, vsg::dvec3{39.9, 116.4, 500.0},
+                requireLookAtMatchesLlaPose(engine, *engine.ellipsoidModel(), vsg::dvec3{39.9, 116.4, 500.0},
                                             vsg::dvec3{0.0, 10.0, 0.0});
             }
         }
@@ -1463,7 +1461,7 @@ SCENARIO("system loads scene_local config with one local entity and camera",
 
 // =============================================================================
 // 一份地心场景配置能加载出天安门处的实体和南侧相机（位姿配置设计.md §7，码 CFG-load-scene-ecef）。
-// 有椭球。相机投影是 EllipsoidPerspective。
+// 有椭球。相机投影是 Perspective。
 // =============================================================================
 SCENARIO("system loads scene_ecef config with one ECEF entity and camera",
          "[system][config][pose][ellipsoid][resource][CFG-load-scene-ecef]")
@@ -1498,13 +1496,12 @@ SCENARIO("system loads scene_ecef config with one ECEF entity and camera",
                 requireDVec3Near(ypr, vsg::dvec3{0.0, 0.0, 0.0}, 1e-4);
                 REQUIRE(requireEntity(engine, 1).transform());
             }
-            THEN("main camera uses EllipsoidPerspective and LookAt matches south-side view")
+            THEN("main camera uses Perspective and LookAt matches south-side view")
             {
                 REQUIRE(engine.mainCamera());
-                auto ep = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-                REQUIRE(ep);
-                REQUIRE(ep->ellipsoidModel);
-                requireLookAtMatchesLlaPose(engine, *ep->ellipsoidModel, vsg::dvec3{39.90852, 116.3975, 3.0},
+                REQUIRE(engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>());
+                REQUIRE(engine.ellipsoidModel());
+                requireLookAtMatchesLlaPose(engine, *engine.ellipsoidModel(), vsg::dvec3{39.90852, 116.3975, 3.0},
                                             vsg::dvec3{0.0, -12.0, 0.0});
             }
         }

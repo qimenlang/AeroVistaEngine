@@ -137,9 +137,7 @@ private:
     bool createVulkanDevice(int& queueFamily);
     vsg::ref_ptr<vsg::LookAt> createInitialLookAt(vsg::ref_ptr<vsg::EllipsoidModel> ellipsoidModel,
                                                   const vsg::dvec3& centre, double radius) const;
-    vsg::ref_ptr<vsg::ProjectionMatrix> createInitialProjection(
-        vsg::ref_ptr<vsg::LookAt> lookAt, vsg::ref_ptr<vsg::EllipsoidModel> ellipsoidModel, double radius,
-        double nearFarRatio) const;
+    vsg::ref_ptr<vsg::ProjectionMatrix> createInitialProjection() const;
     vsg::ref_ptr<vsg::CommandGraph> buildCommandGraph(vsg::ref_ptr<vsg::Camera> camera,
                                                       vsg::ref_ptr<vsg::EllipsoidModel> ellipsoidModel,
                                                       vsg::ref_ptr<vsg::RenderGraph> offscreenRenderGraph,
@@ -168,10 +166,6 @@ private:
     bool _hasRenderedFrame = false;
     bool _reportFrameStats = false;
     double _lastFrameSeconds = 0.0;
-
-    // 初始相机与投影调整用的 AABB 边界（位姿配置设计.md §4）
-    vsg::dvec3 _aabbCentre{0.0, 0.0, 0.0};
-    double _aabbRadius = 0.0;
 
     std::unique_ptr<aerovista::sync::IgSync> _ig;
     CameraDriver _cameraDriver;

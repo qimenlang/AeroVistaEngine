@@ -554,22 +554,6 @@ void Engine::applyCameraPoseFromConfig()
     if (!ellipsoidModel() && cam.hasPoseLocal)
     {
         setCameraPose(toDVec3(cam.localPose.position), toDVec3(cam.localPose.eulerYprDeg));
-
-        // 位姿配置设计.md §4.1 D3: 重算 near/far 以避免裁切
-        if (_mainCamera)
-        {
-            auto perspective = _mainCamera->projectionMatrix.cast<vsg::Perspective>();
-            if (perspective)
-            {
-                const double eyeDistance = vsg::length(_mainCamera->viewMatrix.cast<vsg::LookAt>()->eye - _aabbCentre);
-                const double minFar = eyeDistance + _aabbRadius;
-                const double defaultFar = initial_camera::kLocalFarMultiplier * _aabbRadius;
-                const double newFar = std::max(defaultFar, minFar);
-                const double newNear = config.viewDefinition.nearFarRatio() * newFar;
-                perspective->nearDistance = newNear;
-                perspective->farDistance = newFar;
-            }
-        }
         return;
     }
 }
@@ -716,12 +700,6 @@ bool Engine::setCameraPoseLla(const vsg::dvec3& lla, const vsg::dvec3& eulerYprD
         return false;
 
     auto ellipsoidModel = _mainScene->getRefObject<vsg::EllipsoidModel>("EllipsoidModel");
-    if (!ellipsoidModel)
-    {
-        // 回退到投影的椭球（装配成功时是同一对象）。
-        if (auto ep = _mainCamera->projectionMatrix.cast<vsg::EllipsoidPerspective>())
-            ellipsoidModel = ep->ellipsoidModel;
-    }
     if (!ellipsoidModel)
         return false;
 
@@ -1018,30 +996,13 @@ vsg::ref_ptr<vsg::LookAt> Engine::createInitialLookAt(vsg::ref_ptr<vsg::Ellipsoi
                                vsg::dvec3(0.0, 0.0, 1.0));
 }
 
-vsg::ref_ptr<vsg::ProjectionMatrix> Engine::createInitialProjection(
-    vsg::ref_ptr<vsg::LookAt> lookAt, vsg::ref_ptr<vsg::EllipsoidModel> ellipsoidModel, double radius,
-    double nearFarRatio) const
+vsg::ref_ptr<vsg::ProjectionMatrix> Engine::createInitialProjection() const
 {
     const double aspect =
         static_cast<double>(_currentExtent.width) / static_cast<double>(_currentExtent.height);
-
-    // 回退半径阈值（位姿配置设计.md §4）
-    if (ellipsoidModel)
-    {
-        // EllipsoidPerspective 动态计算 near/far，horizonMountainHeight=0
-        return vsg::EllipsoidPerspective::create(lookAt, ellipsoidModel, config.viewDefinition.vfov, aspect, nearFarRatio,
-                                                 initial_camera::kEllipsoidHorizonMountainHeight);
-    }
-
-    // 本地：near = (near/far)·radius，far = kLocalFarMultiplier·radius
-    // 半径过小：near/far 用绝对兜底 0.1/100，视场角仍用配置 vfov（位姿配置设计.md §4.1）
-    if (radius < initial_camera::kRadiusThreshold)
-    {
-        return vsg::Perspective::create(config.viewDefinition.vfov, aspect, 0.1, 100.0);
-    }
-
-    return vsg::Perspective::create(config.viewDefinition.vfov, aspect, nearFarRatio * radius,
-                                    radius * initial_camera::kLocalFarMultiplier);
+    // near/far 用配置绝对值；运行中可由 CameraDebugUi 改投影，不再按 AABB 或椭球动态重算。
+    return vsg::Perspective::create(config.viewDefinition.vfov, aspect, config.viewDefinition.nearClip,
+                                    config.viewDefinition.farClip);
 }
 
 vsg::ref_ptr<vsg::CommandGraph> Engine::buildCommandGraph(
@@ -1130,14 +1091,9 @@ bool Engine::finishGraphicsAfterScene(vsg::ref_ptr<vsg::EllipsoidModel> ellipsoi
     vsg::dvec3 centre{};
     double radius = 0.0;
     sceneBoundsCentreRadius(computeBounds.bounds, centre, radius);
-    const double nearFarRatio = config.viewDefinition.nearFarRatio();
-
-    // 保存供相机位姿调整使用（位姿配置设计.md §4.1 D3）
-    _aabbCentre = centre;
-    _aabbRadius = radius;
 
     auto lookAt = createInitialLookAt(ellipsoidModel, centre, radius);
-    auto perspective = createInitialProjection(lookAt, ellipsoidModel, radius, nearFarRatio);
+    auto perspective = createInitialProjection();
     auto camera = vsg::Camera::create(perspective, lookAt, vsg::ViewportState::create(_currentExtent));
     _mainCamera = camera;
 

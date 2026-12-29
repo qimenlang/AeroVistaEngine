@@ -161,7 +161,7 @@ SCENARIO("model-built-in EllipsoidModel is kept regardless of injectEllipsoidIfM
 }
 
 // 位姿配置设计.md §4：Ellipsoid 下默认初始相机由 AABB 计算，不写死北京。
-// 覆盖「注入在相机创建前」：lz 无自带椭球，靠 injectEllipsoidIfMissing 注入后才能建 EllipsoidPerspective。
+// 覆盖「注入在相机创建前」：lz 无自带椭球，靠 injectEllipsoidIfMissing 注入后才能按椭球取景。
 // 无 pose 实体默认摆在地心，会触发 fallback 到北京上空（见 §4.2 fallback 判据）。
 
 // =============================================================================
@@ -187,9 +187,8 @@ SCENARIO("injectEllipsoidIfMissing injects before camera create with fallback LL
         {
             auto lookAt = engine.mainCamera()->viewMatrix.cast<vsg::LookAt>();
             REQUIRE(lookAt);
-            auto ep = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-            REQUIRE(ep);
-            REQUIRE(ep->ellipsoidModel);
+            REQUIRE(engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>());
+            REQUIRE(engine.ellipsoidModel());
 
             THEN("eye matches ECEF of fallback LLA (39.9, 116.4, 500) with YPR=0 (north, level) "
                  "because entity has no pose and sits at origin, triggering fallback")
@@ -197,11 +196,11 @@ SCENARIO("injectEllipsoidIfMissing injects before camera create with fallback LL
                 // 无 pose 实体默认摆在地心，触发 fallback 判据 3（|centre| < radiusPolar * 0.9）
                 const vsg::dvec3 fallbackLla{39.9, 116.4, 500.0};
                 const vsg::dvec3 expectedEye =
-                    ep->ellipsoidModel->convertLatLongAltitudeToECEF(fallbackLla);
+                    engine.ellipsoidModel()->convertLatLongAltitudeToECEF(fallbackLla);
                 REQUIRE(vsg::length(lookAt->eye - expectedEye) < 1e-3);
 
                 const vsg::dmat4 localToWorld =
-                    ep->ellipsoidModel->computeLocalToWorldTransform(fallbackLla);
+                    engine.ellipsoidModel()->computeLocalToWorldTransform(fallbackLla);
                 // YPR=0 → ENU forward = North = LocalToWorld 的第 1 列。
                 const vsg::dvec3 expectedForward =
                     vsg::normalize(vsg::dvec3(localToWorld(1, 0), localToWorld(1, 1), localToWorld(1, 2)));
@@ -235,9 +234,8 @@ SCENARIO("model with built-in ellipsoid initializes camera from AABB, not hardco
         {
             auto lookAt = engine.mainCamera()->viewMatrix.cast<vsg::LookAt>();
             REQUIRE(lookAt);
-            auto ep = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-            REQUIRE(ep);
-            REQUIRE(ep->ellipsoidModel);
+            REQUIRE(engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>());
+            REQUIRE(engine.ellipsoidModel());
 
             THEN("eye is positioned back from AABB centre by k_back=3.5*radius along north, "
                  "or falls back to Beijing if centre is near Earth core")
@@ -245,7 +243,7 @@ SCENARIO("model with built-in ellipsoid initializes camera from AABB, not hardco
                 // readymap 覆盖全球，AABB centre ≈ 地心，应触发 fallback 到北京
                 const vsg::dvec3 fallbackLla{39.9, 116.4, 500.0};
                 const vsg::dvec3 expectedEye =
-                    ep->ellipsoidModel->convertLatLongAltitudeToECEF(fallbackLla);
+                    engine.ellipsoidModel()->convertLatLongAltitudeToECEF(fallbackLla);
                 REQUIRE(vsg::length(lookAt->eye - expectedEye) < 1e-3);
 
                 // 验证确实是 fallback：centre 靠近地心，触发 |centre| < 0.9·radiusPolar 判据
@@ -253,7 +251,7 @@ SCENARIO("model with built-in ellipsoid initializes camera from AABB, not hardco
                 engine.mainScene()->accept(computeBounds);
                 vsg::dvec3 centre = (computeBounds.bounds.min + computeBounds.bounds.max) * 0.5;
                 double centreMag = vsg::length(centre);
-                REQUIRE(centreMag < ep->ellipsoidModel->radiusPolar() * 0.9);
+                REQUIRE(centreMag < engine.ellipsoidModel()->radiusPolar() * 0.9);
             }
         }
     }
@@ -379,12 +377,12 @@ SCENARIO("Ellipsoid entity with LLA pose camera uses AABB or fallback",
         {
             auto lookAt = engine.mainCamera()->viewMatrix.cast<vsg::LookAt>();
             REQUIRE(lookAt);
-            auto ep = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-            REQUIRE(ep);
+            REQUIRE(engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>());
+            REQUIRE(engine.ellipsoidModel());
 
             THEN("eye is positioned either by AABB or falls back to Beijing for small models")
             {
-                vsg::dvec3 eyeLla = ep->ellipsoidModel->convertECEFToLatLongAltitude(lookAt->eye);
+                vsg::dvec3 eyeLla = engine.ellipsoidModel()->convertECEFToLatLongAltitude(lookAt->eye);
                 // 小模型可能触发 fallback，检查是否在天安门附近或 fallback 北京
                 const bool nearTiananmen = fabs(eyeLla.x - 39.9087) < 0.5 && fabs(eyeLla.y - 116.3975) < 0.5;
                 const bool isFallback = fabs(eyeLla.x - 39.9) < 0.01 && fabs(eyeLla.y - 116.4) < 0.01;
@@ -416,18 +414,18 @@ SCENARIO("Ellipsoid entity no pose triggers fallback to Beijing",
         {
             auto lookAt = engine.mainCamera()->viewMatrix.cast<vsg::LookAt>();
             REQUIRE(lookAt);
-            auto ep = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-            REQUIRE(ep);
+            REQUIRE(engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>());
+            REQUIRE(engine.ellipsoidModel());
 
             THEN("eye falls back to hardcoded Beijing (39.9, 116.4, 500) with YPR=0")
             {
                 const vsg::dvec3 fallbackLla{39.9, 116.4, 500.0};
                 const vsg::dvec3 expectedEye =
-                    ep->ellipsoidModel->convertLatLongAltitudeToECEF(fallbackLla);
+                    engine.ellipsoidModel()->convertLatLongAltitudeToECEF(fallbackLla);
                 REQUIRE(vsg::length(lookAt->eye - expectedEye) < 1e-3);
 
                 // YPR=0 → 朝北
-                vsg::dmat4 localToWorld = ep->ellipsoidModel->computeLocalToWorldTransform(fallbackLla);
+                vsg::dmat4 localToWorld = engine.ellipsoidModel()->computeLocalToWorldTransform(fallbackLla);
                 vsg::dvec3 expectedForward =
                     vsg::normalize(vsg::dvec3(localToWorld(1, 0), localToWorld(1, 1), localToWorld(1, 2)));
                 vsg::dvec3 actualForward = vsg::normalize(lookAt->center - lookAt->eye);
@@ -475,12 +473,12 @@ SCENARIO("camera pose overrides AABB computed position",
 }
 
 // =============================================================================
-// 椭球透视的 nearFarRatio 为 0.001（位姿配置设计.md §7，码 CFG-ellipsoid-near-far-ratio）。
+// 椭球场景的投影 near/far 等于通道配置的绝对距离（位姿配置设计.md §7，码 CFG-ellipsoid-near-far-ratio）。
+// 码名保留。不再验收 EllipsoidPerspective 的动态 nearFarRatio。
 // =============================================================================
-SCENARIO("Ellipsoid Perspective nearFarRatio is 0.001",
+SCENARIO("Ellipsoid scene Perspective near far match channel config",
          "[acceptance][config][initial-camera][projection][CFG-ellipsoid-near-far-ratio]")
 {
-    // D2: Ellipsoid：EllipsoidPerspective 的 nearFarRatio = 0.001
     GIVEN("any Ellipsoid scene")
     {
         Engine engine;
@@ -493,24 +491,25 @@ SCENARIO("Ellipsoid Perspective nearFarRatio is 0.001",
 
         WHEN("the main camera projection is inspected")
         {
-            auto ep = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-            REQUIRE(ep);
+            auto perspective = engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>();
+            REQUIRE(perspective);
 
-            THEN("nearFarRatio is 0.001")
+            THEN("near and far match viewDefinition nearClip and farClip")
             {
-                REQUIRE(ep->nearFarRatio == Catch::Approx(0.001).margin(1e-9));
+                REQUIRE(perspective->nearDistance == Catch::Approx(engine.config.viewDefinition.nearClip).margin(1e-9));
+                REQUIRE(perspective->farDistance == Catch::Approx(engine.config.viewDefinition.farClip).margin(1e-9));
             }
         }
     }
 }
 
 // =============================================================================
-// 局部透视的近远平面按包围盒半径的 0.001 与 4.5 倍取值（位姿配置设计.md §7，码 CFG-local-near-far-radius）。
+// 局部透视的近远平面等于通道配置的绝对距离（位姿配置设计.md §7，码 CFG-local-near-far-radius）。
+// 码名保留。不再按包围盒半径推 near/far。
 // =============================================================================
-SCENARIO("Local Perspective near far proportional to radius",
+SCENARIO("Local Perspective near far match channel config",
          "[acceptance][config][initial-camera][projection][CFG-local-near-far-radius]")
 {
-    // D1: Local：Perspective 的 near/far = 0.001·radius / 4.5·radius
     GIVEN("lz.vsgt in local cartesian")
     {
         Engine engine;
@@ -525,31 +524,23 @@ SCENARIO("Local Perspective near far proportional to radius",
             auto perspective = engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>();
             REQUIRE(perspective);
 
-            THEN("near and far match 0.001*radius and 4.5*radius")
+            THEN("near and far match viewDefinition nearClip and farClip")
             {
-                // 假设 Engine 暴露 mainScene() 访问（红测：先写测试，后实现接口）
-                vsg::ComputeBounds computeBounds;
-                engine.mainScene()->accept(computeBounds);
-                double radius = vsg::length(computeBounds.bounds.max - computeBounds.bounds.min) * 0.6;
-
-                double expectedNear = 0.001 * radius;
-                double expectedFar = 4.5 * radius;
-                REQUIRE(perspective->nearDistance == Catch::Approx(expectedNear).margin(1e-9));
-                REQUIRE(perspective->farDistance == Catch::Approx(expectedFar).margin(1e-9));
+                REQUIRE(perspective->nearDistance == Catch::Approx(engine.config.viewDefinition.nearClip).margin(1e-9));
+                REQUIRE(perspective->farDistance == Catch::Approx(engine.config.viewDefinition.farClip).margin(1e-9));
             }
         }
     }
 }
 
 // =============================================================================
-// 局部相机 pose 远离原点时，远平面盖住眼点到包围盒中心的距离（位姿配置设计.md §7，码 CFG-local-pose-near-far）。
-// 远平面至少为该距离加半径，近平面是远平面的 0.001。
+// 局部相机 pose 远离原点时，near/far 仍保持通道配置，不按眼点距离重算
+// （位姿配置设计.md §7，码 CFG-local-pose-near-far）。
+// 码名保留。EntitiesConfig 的 viewDefinition 使用 near=1、far=1000。
 // =============================================================================
-SCENARIO("Local camera pose recomputes near far to prevent clipping",
+SCENARIO("Local camera pose keeps configured near far",
          "[acceptance][config][initial-camera][projection][CFG-local-pose-near-far]")
 {
-    // D3: Local + camera.pose → far = max(4.5·radius, |eye-centre| + radius)
-    // 此用例依赖设计实现，当前未实现
     GIVEN("lz.vsgt with camera pose far from origin")
     {
         Engine engine;
@@ -561,26 +552,13 @@ SCENARIO("Local camera pose recomputes near far to prevent clipping",
 
         WHEN("the main camera projection is inspected")
         {
-            auto lookAt = engine.mainCamera()->viewMatrix.cast<vsg::LookAt>();
-            REQUIRE(lookAt);
             auto perspective = engine.mainCamera()->projectionMatrix.cast<vsg::Perspective>();
             REQUIRE(perspective);
 
-            THEN("far is extended to include eye distance from AABB centre")
+            THEN("near and far stay at the channel config values")
             {
-                // 假设 Engine 暴露 mainScene() 访问（红测：先写测试，后实现接口）
-                vsg::ComputeBounds computeBounds;
-                engine.mainScene()->accept(computeBounds);
-                vsg::dvec3 centre = (computeBounds.bounds.min + computeBounds.bounds.max) * 0.5;
-                double radius = vsg::length(computeBounds.bounds.max - computeBounds.bounds.min) * 0.6;
-
-                double eyeDistance = vsg::length(lookAt->eye - centre);
-                double minExpectedFar = eyeDistance + radius;
-                REQUIRE(perspective->farDistance >= minExpectedFar);
-
-                // near = 0.001 * far
-                double expectedNear = 0.001 * perspective->farDistance;
-                REQUIRE(perspective->nearDistance == Catch::Approx(expectedNear).margin(1e-9));
+                REQUIRE(perspective->nearDistance == Catch::Approx(engine.config.viewDefinition.nearClip).margin(1e-9));
+                REQUIRE(perspective->farDistance == Catch::Approx(engine.config.viewDefinition.farClip).margin(1e-9));
             }
         }
     }

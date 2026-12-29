@@ -19,13 +19,6 @@ namespace initial_camera
     // 椭球眼点再沿当地天向抬高，距离 = 倍数 × radius，避免贴着目标水平看。
     inline constexpr double kEllipsoidUpMultiplier = 0.3;
 
-    // 本地透视 far = 倍数 × radius。有 camera.pose 且眼点离 AABB 更远时，far 会再抬到能包住场景。
-    inline constexpr double kLocalFarMultiplier = 4.5;
-
-    // 垂直视场角与近远比来自配置 viewDefinition.vfov / near / far（缺省 30° 与 1/1000）。
-    // 本地 near = (near/far) × radius；椭球 near = 每帧动态 far × (near/far)。
-
-    // 椭球远裁在地平线之外再留出的山高（米）。0 表示远裁贴地平线。
-    // 须显式传入：VSG EllipsoidPerspective 缺省 horizonMountainHeight 为 1000 m。
-    inline constexpr double kEllipsoidHorizonMountainHeight = 0.0;
+    // 垂直视场角与裁剪面来自配置 viewDefinition.vfov / near / far（缺省 30°、1、1000）。
+    // near / far 是绝对距离，启动后可由 CameraDebugUi 改投影。
 } // namespace initial_camera

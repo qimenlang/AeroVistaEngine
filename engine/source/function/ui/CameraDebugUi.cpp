@@ -2,9 +2,11 @@
 
 #include <vsgImGui/imgui.h>
 
+#include <vsg/app/ProjectionMatrix.h>
 #include <vsg/maths/common.h>
 #include <vsg/maths/quat.h>
 
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -82,6 +84,50 @@ namespace
         value.set(shown[0], shown[1], shown[2]);
         return true;
     }
+
+    bool sliderDouble(const char* label, double& value, double minValue, double maxValue, const char* format,
+                      ImGuiSliderFlags flags = 0)
+    {
+        if (maxValue <= minValue)
+            maxValue = minValue + 1.0e-6;
+        return ImGui::SliderScalar(label, ImGuiDataType_Double, &value, &minValue, &maxValue, format, flags);
+    }
+
+    void drawProjectionUi(vsg::Camera& camera, double& fov, double& aspect, double& nearDistance, double& farDistance)
+    {
+        auto perspective = camera.projectionMatrix.cast<vsg::Perspective>();
+        if (!perspective)
+            return;
+
+        if (!ImGui::IsAnyItemActive())
+        {
+            fov = perspective->fieldOfViewY;
+            aspect = perspective->aspectRatio;
+            nearDistance = perspective->nearDistance;
+            farDistance = perspective->farDistance;
+        }
+
+        const bool fovChanged = sliderDouble("fov", fov, 1.0, 179.0, "%.2f deg");
+        const bool aspectChanged = sliderDouble("aspect", aspect, 0.1, 5.0, "%.3f");
+        const double nearMax = std::max(farDistance * 0.99, 1.0e-4);
+        const double farMax = std::max(farDistance * 4.0, 1000.0);
+        const bool nearChanged =
+            sliderDouble("near", nearDistance, 1.0e-4, nearMax, "%.4f", ImGuiSliderFlags_Logarithmic);
+        const bool farChanged = sliderDouble("far", farDistance, std::max(nearDistance * 1.01, 1.0e-3), farMax, "%.3f",
+                                             ImGuiSliderFlags_Logarithmic);
+        if (nearDistance <= 0.0)
+            nearDistance = 1.0e-4;
+        if (farDistance <= nearDistance)
+            farDistance = nearDistance * 1.01;
+        if (fovChanged)
+            perspective->fieldOfViewY = fov;
+        if (aspectChanged)
+            perspective->aspectRatio = aspect;
+        if (nearChanged)
+            perspective->nearDistance = nearDistance;
+        if (farChanged)
+            perspective->farDistance = farDistance;
+    }
 } // namespace
 
 void CameraDebugUi::accept(vsg::RecordTraversal&) const
@@ -147,6 +193,8 @@ void CameraDebugUi::accept(vsg::RecordTraversal&) const
         lookAt->up = newUp;
         _editCenter = lookAt->center;
     }
+
+    drawProjectionUi(*camera, _editFov, _editAspect, _editNear, _editFar);
 
     ImGui::End();
 }

@@ -321,15 +321,13 @@ TEST_CASE("setCameraPoseLla writes ECEF LookAt from LLA and local ENU YPR", "[un
 
     auto camera = engine.mainCamera();
     REQUIRE(camera);
-    auto ellipsoidPerspective = camera->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-    REQUIRE(ellipsoidPerspective);
-    REQUIRE(ellipsoidPerspective->ellipsoidModel);
+    REQUIRE(engine.ellipsoidModel());
 
     // 设计 §6 的中纬默认，取非零 yaw/pitch 以覆盖 ENU→ECEF。
     const vsg::dvec3 lla{39.9, 116.4, 500.0};
     const vsg::dvec3 eulerYprDeg{45.0, 10.0, 0.0};
     REQUIRE(engine.setCameraPoseLla(lla, eulerYprDeg));
-    requireLookAtMatchesLlaPose(engine, *ellipsoidPerspective->ellipsoidModel, lla, eulerYprDeg);
+    requireLookAtMatchesLlaPose(engine, *engine.ellipsoidModel(), lla, eulerYprDeg);
 }
 
 // lla位姿传输设计.md §3.5 / §7：LLA 本机往返（单机、无网络）。
@@ -348,10 +346,8 @@ TEST_CASE("setCameraPoseLla round-trips LLA and local YPR on one engine", "[unit
     engine.config.injectEllipsoidIfMissing = true;
     REQUIRE(engine.init(modelPath));
 
-    auto ellipsoidPerspective = engine.mainCamera()->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-    REQUIRE(ellipsoidPerspective);
-    REQUIRE(ellipsoidPerspective->ellipsoidModel);
-    const auto& ellipsoid = *ellipsoidPerspective->ellipsoidModel;
+    REQUIRE(engine.ellipsoidModel());
+    const auto& ellipsoid = *engine.ellipsoidModel();
 
     const vsg::dvec3 lla{39.9, 116.4, 500.0};
     // Roll=0：仅 forward 的 yaw/pitch 提取对 Rz*Rx*Ry 精确；非零 roll 由 LookAt 向量测试覆盖。
@@ -574,13 +570,7 @@ namespace
 
     vsg::ref_ptr<vsg::EllipsoidModel> ellipsoidOf(Engine& engine)
     {
-        auto camera = engine.mainCamera();
-        if (!camera || !camera->projectionMatrix)
-            return {};
-        auto perspective = camera->projectionMatrix.cast<vsg::EllipsoidPerspective>();
-        if (!perspective)
-            return {};
-        return perspective->ellipsoidModel;
+        return engine.ellipsoidModel();
     }
 
     bool radiiEqual(const vsg::EllipsoidModel& a, const vsg::EllipsoidModel& b, double eps = 1e-6)
