@@ -129,7 +129,9 @@ void main()
     vec2 frame1;
     vec2 frame2;
     vec3 weights;
-    pickFrames(viewObj, framesXY, frame0, frame1, frame2, weights);
+    // 图集在 Unreal 左手 Z-up 空间烘焙。高模进引擎后 Y 已取反，选帧前把视线变回烘焙空间。
+    vec3 bakeView = vec3(viewObj.x, -viewObj.y, viewObj.z);
+    pickFrames(bakeView, framesXY, frame0, frame1, frame2, weights);
 
     vec4 baseColor = sampleBlended(baseColorMap, frame0, frame1, frame2, weights, cardUv, framesXY);
     if (baseColor.a < cutoff)

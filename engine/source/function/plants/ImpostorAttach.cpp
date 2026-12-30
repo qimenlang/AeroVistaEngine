@@ -31,6 +31,8 @@ namespace
     constexpr float roughness = 0.6f;
     constexpr float specular = 0.098f;
     constexpr float framePixels = 256.0f;
+    // 视觉对照：卡片边长先按 Default Mesh Size 18.8 m，不再用包围盒对角线。
+    constexpr float cardSize = 18.8f;
 
     const vsg::Path speciesDir = vsg::Path("models/plants/SM_BlackAlder_Field_01_PP");
 
@@ -221,11 +223,11 @@ namespace
     }
 } // namespace
 
-bool attachImpostorField01(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options)
+bool attachOriginImpostorSideBySide(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options)
 {
     const vsg::Path resourceRoot(RESOURCE_DIR);
     const vsg::Path lod1Path = resourceRoot / speciesDir / "SM_BlackAlder_Field_01_PP_LOD1.gltf";
-    // 这里只量 LOD1 包围盒，不画这份网格。普通读入即可；实例提示会把轴向变换写进顶点，
+    // 这里只量 LOD1 包围盒定枢轴，不画这份网格。普通读入即可；实例提示会把轴向变换写进顶点，
     // 引擎 Options 的 SharedObjects 会让这次写入改到已经装进场景的实体网格。
     auto mesh = vsg::read(lod1Path, options).cast<vsg::Node>();
     if (!mesh)
@@ -242,12 +244,6 @@ bool attachImpostorField01(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options
     }
 
     const vsg::dvec3 pivot = (bounds.min + bounds.max) * 0.5;
-    const float cardSize = static_cast<float>(vsg::length(bounds.max - bounds.min));
-    if (cardSize <= 0.0f)
-    {
-        std::cerr << "[impostor] LOD1 diagonal is 0" << std::endl;
-        return false;
-    }
 
     auto vertex = loadCompiledStage(VK_SHADER_STAGE_VERTEX_BIT, resourceRoot / "shaders/impostor.vert", options);
     auto fragment = loadCompiledStage(VK_SHADER_STAGE_FRAGMENT_BIT, resourceRoot / "shaders/impostor.frag", options);
