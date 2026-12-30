@@ -128,35 +128,34 @@ namespace
         if (farChanged)
             perspective->farDistance = farDistance;
     }
+
+    void drawStatsUi(const double* lastFrameSeconds, std::size_t entityCount, std::size_t instanceCount)
+    {
+        if (!ImGui::CollapsingHeader("stats", ImGuiTreeNodeFlags_DefaultOpen))
+            return;
+
+        const double frameSeconds = lastFrameSeconds ? *lastFrameSeconds : 0.0;
+        if (frameSeconds > 0.0)
+            ImGui::Text("FPS: %.1f  (%.2f ms)", 1.0 / frameSeconds, frameSeconds * 1000.0);
+        else
+            ImGui::TextUnformatted("FPS: ---");
+        ImGui::Text("entities: %zu", entityCount);
+        ImGui::Text("instances: %zu", instanceCount);
+    }
 } // namespace
 
-void CameraDebugUi::accept(vsg::RecordTraversal&) const
+void CameraDebugUi::drawCameraUi(vsg::LookAt& lookAt) const
 {
-    if (!camera)
-        return;
-
-    auto lookAt = camera->viewMatrix.cast<vsg::LookAt>();
-    if (!lookAt)
-        return;
-
-    ImGui::Begin("Camera");
-
-    const double frameSeconds = lastFrameSeconds ? *lastFrameSeconds : 0.0;
-    if (frameSeconds > 0.0)
-        ImGui::Text("FPS: %.1f  (%.2f ms)", 1.0 / frameSeconds, frameSeconds * 1000.0);
-    else
-        ImGui::TextUnformatted("FPS: ---");
-
-    vsg::dvec3 position = lookAt->eye;
-    vsg::dvec3 center = lookAt->center;
-    vsg::dvec3 forward = lookAt->center - lookAt->eye;
+    vsg::dvec3 position = lookAt.eye;
+    vsg::dvec3 center = lookAt.center;
+    vsg::dvec3 forward = lookAt.center - lookAt.eye;
     const double lookDistance = vsg::length(forward);
     if (lookDistance > 1.0e-9)
         forward /= lookDistance;
     else
         forward = {0.0, 1.0, 0.0};
-    vsg::dvec3 up = lookAt->up;
-    worldBasisToLocal(ellipsoidModel.get(), lookAt->eye, forward, up);
+    vsg::dvec3 up = lookAt.up;
+    worldBasisToLocal(ellipsoidModel.get(), lookAt.eye, forward, up);
     vsg::dvec3 rotation = extractYprDeg(vsg::normalize(forward), vsg::normalize(up));
 
     if (!ImGui::IsAnyItemActive())
@@ -173,28 +172,44 @@ void CameraDebugUi::accept(vsg::RecordTraversal&) const
     const bool resetCenter = ImGui::Button("Reset");
 
     if (positionChanged)
-        lookAt->eye = _editPosition;
+        lookAt.eye = _editPosition;
     if (resetCenter)
     {
-        lookAt->center = vsg::dvec3(0.0, 0.0, 0.0);
-        _editCenter = lookAt->center;
+        lookAt.center = vsg::dvec3(0.0, 0.0, 0.0);
+        _editCenter = lookAt.center;
     }
     else if (centerChanged)
-        lookAt->center = _editCenter;
+        lookAt.center = _editCenter;
     if (rotationChanged)
     {
-        const double distance = vsg::length(lookAt->center - lookAt->eye);
+        const double distance = vsg::length(lookAt.center - lookAt.eye);
         const double usedDistance = distance > 1.0e-6 ? distance : 1.0;
         const vsg::dvec3 newForward =
-            localDirToWorld(ellipsoidModel.get(), lookAt->eye, rotateYpr(_editRotation, {0.0, 1.0, 0.0}));
+            localDirToWorld(ellipsoidModel.get(), lookAt.eye, rotateYpr(_editRotation, {0.0, 1.0, 0.0}));
         const vsg::dvec3 newUp =
-            localDirToWorld(ellipsoidModel.get(), lookAt->eye, rotateYpr(_editRotation, {0.0, 0.0, 1.0}));
-        lookAt->center = lookAt->eye + newForward * usedDistance;
-        lookAt->up = newUp;
-        _editCenter = lookAt->center;
+            localDirToWorld(ellipsoidModel.get(), lookAt.eye, rotateYpr(_editRotation, {0.0, 0.0, 1.0}));
+        lookAt.center = lookAt.eye + newForward * usedDistance;
+        lookAt.up = newUp;
+        _editCenter = lookAt.center;
     }
 
     drawProjectionUi(*camera, _editFov, _editAspect, _editNear, _editFar);
+}
+
+void CameraDebugUi::accept(vsg::RecordTraversal&) const
+{
+    if (!camera)
+        return;
+
+    auto lookAt = camera->viewMatrix.cast<vsg::LookAt>();
+    if (!lookAt)
+        return;
+
+    ImGui::Begin("editor");
+
+    drawStatsUi(lastFrameSeconds, entityCount, instanceCount);
+    if (ImGui::CollapsingHeader("camera", ImGuiTreeNodeFlags_DefaultOpen))
+        drawCameraUi(*lookAt);
 
     ImGui::End();
 }

@@ -525,6 +525,11 @@ std::size_t Engine::entitySize() const
     return _entityMap.size();
 }
 
+std::size_t Engine::plantInstanceCount() const
+{
+    return _plantInstanceCount;
+}
+
 const Entity* Engine::findEntity(int id) const
 {
     const auto it = _entityMap.find(id);
@@ -739,6 +744,7 @@ bool Engine::setCameraPoseLla(const vsg::dvec3& lla, const vsg::dvec3& eulerYprD
 
 void Engine::attachConfiguredPlants()
 {
+    _plantInstanceCount = 0;
     if (!config.plants || !_mainScene)
         return;
     if (config.plants->instancesFilePath.empty())
@@ -761,6 +767,7 @@ void Engine::attachConfiguredPlants()
     if (instances.empty())
         return;
 
+    _plantInstanceCount = instances.size();
     if (!_options)
         setupOptions(_options);
     attachPlantsSystem(*_mainScene, ellipsoidModel(), species, instances, _options);
@@ -890,6 +897,7 @@ void Engine::resetGraphicsResources()
     _cameraDriver.resetEyeCaches();
 
     _entityMap.clear();
+    _plantInstanceCount = 0;
     _currentExtent = extent;
     _hasRenderedFrame = false;
     // 分配新 Device 前丢弃旧的 Vulkan 图（Catch 多 Engine 套件）。
@@ -1063,6 +1071,8 @@ vsg::ref_ptr<vsg::CommandGraph> Engine::buildCommandGraph(
         cameraDebugUi->camera = camera;
         cameraDebugUi->ellipsoidModel = ellipsoidModel;
         cameraDebugUi->lastFrameSeconds = &_lastFrameSeconds;
+        cameraDebugUi->entityCount = entitySize();
+        cameraDebugUi->instanceCount = plantInstanceCount();
         _cameraDebugSwitch = vsg::Switch::create();
         _cameraDebugSwitch->addChild(false, cameraDebugUi);
         auto renderImGui = vsgImGui::RenderImGui::create(_window);

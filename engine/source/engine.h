@@ -80,6 +80,8 @@ public:
 
     /// 已预建实体数（启动表大小）。
     std::size_t entitySize() const;
+    /// 已挂接的植被实例数。
+    std::size_t plantInstanceCount() const;
     /// 按 id 查表；不在表内为空。
     Entity* findEntity(int id);
     const Entity* findEntity(int id) const;
@@ -167,6 +169,7 @@ private:
     bool _hasRenderedFrame = false;
     bool _reportFrameStats = false;
     double _lastFrameSeconds = 0.0;
+    std::size_t _plantInstanceCount = 0;
 
     std::unique_ptr<aerovista::sync::IgSync> _ig;
     CameraDriver _cameraDriver;
