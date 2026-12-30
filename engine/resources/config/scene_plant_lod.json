@@ -1,4 +1,9 @@
 {
+  "coordinateAxes": true,
+  "plants": {
+    "speciesFilePath": "config/plantsConfig.json",
+    "instancesFilePath": "config/plants_scene_plant_lod.json"
+  },
   "camera": {
     "pose": {
       "local": {

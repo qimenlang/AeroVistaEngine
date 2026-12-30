@@ -1,0 +1,13 @@
+{
+  "instances": [
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [5.0, 0.0, 0.0]
+        }
+      },
+      "draw": "impostor"
+    }
+  ]
+}

@@ -3,6 +3,8 @@
 #include "function/plants/ImpostorAttach.h"
 #include "function/plants/PlantGroup.h"
 
+#include <vsg/maths/transform.h>
+
 #include <vsg/io/Logger.h>
 #include <vsg/io/read.h>
 #include <vsg/nodes/MatrixTransform.h>
@@ -231,25 +233,108 @@ namespace
         }
     }
 
-    const aerovista::PlantSpeciesConfig* firstTypeZero(const std::vector<aerovista::PlantSpeciesConfig>& species)
+    const aerovista::PlantSpeciesConfig* firstSpeciesOfType(const std::vector<aerovista::PlantSpeciesConfig>& species,
+                                                            int type)
     {
         for (const auto& one : species)
         {
-            if (one.type == 0)
+            if (one.type == type)
                 return &one;
         }
         return nullptr;
     }
 
+    vsg::quat rotationFromYpr(const aerovista::config::Vec3Config& eulerYprDeg)
+    {
+        const vsg::dquat qRoll(vsg::radians(eulerYprDeg.z), vsg::dvec3(0.0, 1.0, 0.0));
+        const vsg::dquat qPitch(vsg::radians(eulerYprDeg.y), vsg::dvec3(1.0, 0.0, 0.0));
+        const vsg::dquat qYaw(vsg::radians(eulerYprDeg.x), vsg::dvec3(0.0, 0.0, 1.0));
+        const vsg::dquat rotation = qYaw * qPitch * qRoll;
+        return {static_cast<float>(rotation.x), static_cast<float>(rotation.y), static_cast<float>(rotation.z),
+                static_cast<float>(rotation.w)};
+    }
+
+    aerovista::PlantInstance lodInstanceOf(const aerovista::PlantInstanceConfig& instance)
+    {
+        aerovista::PlantInstance plant;
+        plant.type = instance.type;
+        plant.transform.position = {static_cast<float>(instance.position.x), static_cast<float>(instance.position.y),
+                                    static_cast<float>(instance.position.z)};
+        plant.transform.rotation = rotationFromYpr(instance.eulerYprDeg);
+        plant.transform.scale = {static_cast<float>(instance.scale.x), static_cast<float>(instance.scale.y),
+                                 static_cast<float>(instance.scale.z)};
+        return plant;
+    }
+
+    const aerovista::PlantLodLevel* lastImpostorLevel(const aerovista::PlantSpeciesConfig& species)
+    {
+        for (auto it = species.lodConfig.rbegin(); it != species.lodConfig.rend(); ++it)
+        {
+            if (it->lodType == aerovista::PlantLodKind::IMPOSTOR)
+                return &*it;
+        }
+        return nullptr;
+    }
+
+    void hangImpostorInstances(vsg::Group& anchor, const std::vector<aerovista::PlantSpeciesConfig>& species,
+                               const std::vector<aerovista::PlantInstanceConfig>& instances,
+                               vsg::ref_ptr<vsg::Options> options)
+    {
+        for (const auto& instance : instances)
+        {
+            if (instance.draw != aerovista::PlantDrawKind::IMPOSTOR)
+                continue;
+            const auto* one = firstSpeciesOfType(species, instance.type);
+            if (!one)
+                continue;
+            const auto* level = lastImpostorLevel(*one);
+            if (!level)
+            {
+                vsg::log(vsg::Logger::LOGGER_WARN, "attachPlantsSystem: no impostor lod for type ", instance.type);
+                continue;
+            }
+            const auto pivot = firstMeshPivot(*one, ordinaryOptions(options));
+            if (!pivot)
+            {
+                vsg::log(vsg::Logger::LOGGER_WARN, "attachPlantsSystem: no mesh pivot for impostor type ", instance.type);
+                continue;
+            }
+            auto card = createPlantImpostor(one->speciesDirectory, level->impostor, *pivot, options);
+            if (!card)
+            {
+                vsg::log(vsg::Logger::LOGGER_WARN, "attachPlantsSystem: skip unreadable impostor card");
+                continue;
+            }
+            auto placed = vsg::MatrixTransform::create();
+            placed->matrix = vsg::translate(instance.position.x, instance.position.y, instance.position.z) *
+                             vsg::rotate(vsg::dquat(rotationFromYpr(instance.eulerYprDeg))) *
+                             vsg::scale(instance.scale.x, instance.scale.y, instance.scale.z);
+            placed->addChild(card);
+            anchor.addChild(placed);
+        }
+    }
+
+    std::vector<aerovista::PlantInstance> lodInstancesOf(const std::vector<aerovista::PlantInstanceConfig>& instances)
+    {
+        std::vector<aerovista::PlantInstance> plants;
+        for (const auto& instance : instances)
+        {
+            if (instance.draw == aerovista::PlantDrawKind::LOD)
+                plants.push_back(lodInstanceOf(instance));
+        }
+        return plants;
+    }
+
 } // namespace
 
 void attachPlantsSystem(vsg::Group& scene, vsg::ref_ptr<vsg::EllipsoidModel> ellipsoid,
-                        const std::vector<aerovista::PlantSpeciesConfig>& species, vsg::ref_ptr<vsg::Options> options)
+                        const std::vector<aerovista::PlantSpeciesConfig>& species,
+                        const std::vector<aerovista::PlantInstanceConfig>& instances, vsg::ref_ptr<vsg::Options> options)
 {
-    // 植被系统设计 §4：10×10，间距 10 米。
-    const auto tiles = aerovista::splitPlantTiles(aerovista::fakeTreePose(10, 10.0f));
     auto anchor = PlantAnchor::create(anchorMatrix(ellipsoid.get()));
+    const auto tiles = aerovista::splitPlantTiles(lodInstancesOf(instances));
     hangConfiguredSpecies(*anchor, tiles, species, options);
+    hangImpostorInstances(*anchor, species, instances, options);
     if (anchor->children.empty())
         return;
     scene.addChild(anchor);
@@ -258,7 +343,7 @@ void attachPlantsSystem(vsg::Group& scene, vsg::ref_ptr<vsg::EllipsoidModel> ell
 void attachOriginPlantLod(vsg::Group& scene, const std::vector<aerovista::PlantSpeciesConfig>& species,
                           vsg::ref_ptr<vsg::Options> options)
 {
-    const auto* field = firstTypeZero(species);
+    const auto* field = firstSpeciesOfType(species, 0);
     if (!field)
     {
         vsg::log(vsg::Logger::LOGGER_WARN, "attachOriginPlantLod: no type 0 species");

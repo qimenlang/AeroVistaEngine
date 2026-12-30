@@ -5,7 +5,7 @@
 #include "function/handler/CameraDebugHandler.h"
 #include "function/handler/FrameStatsHandler.h"
 #include "function/handler/PacketProbeHandler.h"
-#include "function/plants/ImpostorAttach.h"
+#include "function/plants/PlantInstanceConfig.h"
 #include "function/plants/PlantSystemAttach.h"
 #include "function/scene/CoordinateAxes.h"
 #include "function/scene/GroundGrid.h"
@@ -28,7 +28,6 @@
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
-#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <optional>
@@ -738,22 +737,34 @@ bool Engine::setCameraPoseLla(const vsg::dvec3& lla, const vsg::dvec3& eulerYprD
     return true;
 }
 
-namespace
+void Engine::attachConfiguredPlants()
 {
+    if (!config.plants || !_mainScene)
+        return;
+    if (config.plants->instancesFilePath.empty())
+        return;
 
-    std::vector<aerovista::PlantSpeciesConfig> loadConfiguredPlantSpecies()
+    const auto species = aerovista::loadPlantSpeciesFile(resolveResourcePath(config.plants->speciesFilePath));
+    if (species.empty())
     {
-        const auto path = std::filesystem::path(RESOURCE_DIR) / "config" / "plantsConfig.json";
-        std::ifstream input(path);
-        if (!input)
-        {
-            vsg::log(vsg::Logger::LOGGER_WARN, "Engine::init: unreadable plant config ", path.string());
-            return {};
-        }
-        return aerovista::loadPlantSpeciesFile(path.string());
+        vsg::log(vsg::Logger::LOGGER_WARN, "Engine::init: unreadable plant species ", config.plants->speciesFilePath);
+        return;
     }
 
-} // namespace
+    std::vector<aerovista::PlantInstanceConfig> instances;
+    std::string error;
+    if (!aerovista::loadPlantInstancesFile(resolveResourcePath(config.plants->instancesFilePath), instances, &error))
+    {
+        vsg::log(vsg::Logger::LOGGER_WARN, "Engine::init: unreadable plant instances ", error);
+        return;
+    }
+    if (instances.empty())
+        return;
+
+    if (!_options)
+        setupOptions(_options);
+    attachPlantsSystem(*_mainScene, ellipsoidModel(), species, instances, _options);
+}
 
 bool Engine::init()
 {
@@ -765,15 +776,10 @@ bool Engine::init()
 
     ensureConfiguredScene();
 
-    // attachInstanceModel(*_mainScene, ellipsoidModel(), _options);
-    //attachLodModel(*_mainScene, ellipsoidModel(), _options);
-    // 本阶段在原点挂一棵 Field_01 LOD 树，最后一档是八面体。树林和对照场景以后再挂回去。
-    // attachPlantsSystem(*_mainScene, ellipsoidModel(), loadConfiguredPlantSpecies(), _options);
-    // if (!attachOriginImpostorSideBySide(*_mainScene, _options))
-    //     std::cerr << "[impostor] attach origin/impostor side by side failed; scene continues without the card" << std::endl;
-    attachOriginPlantLod(*_mainScene, loadConfiguredPlantSpecies(), _options);
+    attachConfiguredPlants();
 
-    _mainScene->addChild(createCoordinateAxes(_options));
+    if (config.coordinateAxes)
+        _mainScene->addChild(createCoordinateAxes(_options));
 
     if (!attachConfiguredGroundGrid())
         std::cerr << "[config] groundGrid attach failed; scene continues without the grid" << std::endl;

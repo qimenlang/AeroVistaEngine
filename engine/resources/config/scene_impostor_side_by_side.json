@@ -1,0 +1,35 @@
+{
+  "coordinateAxes": true,
+  "entitiesFilePath": "config/entities_scene_local.json",
+  "plants": {
+    "speciesFilePath": "config/plantsConfig.json",
+    "instancesFilePath": "config/plants_scene_impostor_side_by_side.json"
+  },
+  "camera": {
+    "pose": {
+      "local": {
+        "position": [
+          -45.0,
+          0.0,
+          8.0
+        ],
+        "eulerYprDeg": [
+          -90.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "viewDefinition": {
+    "vfov": 30.0,
+    "near": 1.0,
+    "far": 1000.0,
+    "window": {
+      "posX": 100,
+      "posY": 100,
+      "width": 1280,
+      "height": 720
+    }
+  }
+}

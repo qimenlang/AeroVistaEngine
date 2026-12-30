@@ -1,0 +1,1204 @@
+{
+  "instances": [
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            -45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            -35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            -25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            -15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            -5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            25.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            35.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -45.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -35.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -25.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -15.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            -5.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            5.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            15.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            25.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            35.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [
+            45.0,
+            45.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ]
+}

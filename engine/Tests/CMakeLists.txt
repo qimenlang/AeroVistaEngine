@@ -11,6 +11,7 @@ set(SOURCES
     EngineLoadTests.cpp
     ShaderCubeTests.cpp
     GroundGridTests.cpp
+    SceneAssemblyTests.cpp
     PlantSystemTests/PlantSystemTests.cpp
     PlantSystemTests/PlantLodChildrenTests.cpp
     PlantSystemTests/PlantLodBoundTests.cpp

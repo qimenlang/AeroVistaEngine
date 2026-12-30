@@ -2,6 +2,7 @@
 
 #include "function/plants/PlantConfig.h"
 #include "function/plants/PlantGroup.h"
+#include "function/plants/PlantInstanceConfig.h"
 #include "function/plants/PlantSystemAttach.h"
 
 #include <vsg/app/EllipsoidModel.h>
@@ -104,6 +105,19 @@ namespace
         return species;
     }
 
+    std::vector<aerovista::PlantInstanceConfig> standInInstances()
+    {
+        std::vector<aerovista::PlantInstanceConfig> instances;
+        for (const auto& plant : aerovista::fakeTreePose(10, 10.0f))
+        {
+            aerovista::PlantInstanceConfig instance;
+            instance.type = plant.type;
+            instance.position = {plant.transform.position.x, plant.transform.position.y, plant.transform.position.z};
+            instances.push_back(instance);
+        }
+        return instances;
+    }
+
 } // namespace
 
 // =============================================================================
@@ -120,7 +134,7 @@ TEST_CASE("one hundred trees hang as four tile lods on an identity anchor", "[in
 
     auto scene = vsg::Group::create();
 
-    attachPlantsSystem(*scene, {}, {species}, options);
+    attachPlantsSystem(*scene, {}, {species}, standInInstances(), options);
 
     auto anchor = matrixTransformChild(*scene);
     REQUIRE(anchor);
@@ -145,7 +159,7 @@ TEST_CASE("an ellipsoid puts the stand-in anchor at the vegetation latitude",
 
     auto scene = vsg::Group::create();
 
-    attachPlantsSystem(*scene, ellipsoid, {seedlingSpecies(0)}, options);
+    attachPlantsSystem(*scene, ellipsoid, {seedlingSpecies(0)}, standInInstances(), options);
 
     auto anchor = matrixTransformChild(*scene);
     REQUIRE(anchor);
@@ -161,7 +175,7 @@ TEST_CASE("a configured species with no poses is not hung", "[integration][plant
 {
     auto scene = vsg::Group::create();
 
-    attachPlantsSystem(*scene, {}, {seedlingSpecies(1)}, resourceOptions());
+    attachPlantsSystem(*scene, {}, {seedlingSpecies(1)}, standInInstances(), resourceOptions());
 
     REQUIRE(scene->children.empty());
 }
@@ -176,7 +190,7 @@ TEST_CASE("a repeated species type hangs the first entry", "[integration][plants
     const auto first = seedlingSpecies(0);
     auto scene = vsg::Group::create();
 
-    attachPlantsSystem(*scene, {}, {first, fieldSpecies(0)}, resourceOptions());
+    attachPlantsSystem(*scene, {}, {first, fieldSpecies(0)}, standInInstances(), resourceOptions());
 
     auto anchor = matrixTransformChild(*scene);
     REQUIRE(anchor);

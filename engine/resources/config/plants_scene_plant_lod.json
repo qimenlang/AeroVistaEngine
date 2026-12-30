@@ -1,0 +1,12 @@
+{
+  "instances": [
+    {
+      "type": 0,
+      "pose": {
+        "local": {
+          "position": [0.0, 0.0, 0.0]
+        }
+      }
+    }
+  ]
+}

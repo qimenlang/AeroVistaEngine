@@ -1,0 +1,34 @@
+{
+  "coordinateAxes": true,
+  "plants": {
+    "speciesFilePath": "config/plantsConfig.json",
+    "instancesFilePath": "config/plants_scene_forest.json"
+  },
+  "camera": {
+    "pose": {
+      "local": {
+        "position": [
+          -80.0,
+          0.0,
+          20.0
+        ],
+        "eulerYprDeg": [
+          -90.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "viewDefinition": {
+    "vfov": 30.0,
+    "near": 1.0,
+    "far": 1000.0,
+    "window": {
+      "posX": 100,
+      "posY": 100,
+      "width": 1280,
+      "height": 720
+    }
+  }
+}

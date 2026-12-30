@@ -1,4 +1,5 @@
 {
+  "coordinateAxes": true,
   "entitiesFilePath": "config/entities_scene_local.json",
   "camera": {
     "pose": {

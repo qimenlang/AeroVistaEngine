@@ -118,6 +118,7 @@ private:
     void ensureConfiguredScene();
     bool ensureEllipsoidModel();
     bool attachConfiguredGroundGrid();
+    void attachConfiguredPlants();
     void applyCameraPoseFromConfig();
     bool finishGraphicsAfterScene(vsg::ref_ptr<vsg::EllipsoidModel> ellipsoidModel);
 
