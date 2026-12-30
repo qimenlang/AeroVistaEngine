@@ -769,10 +769,11 @@ bool Engine::init()
 
     // attachInstanceModel(*_mainScene, ellipsoidModel(), _options);
     //attachLodModel(*_mainScene, ellipsoidModel(), _options);
-    // 本阶段对照 Field_01 高模和八面体，网格植被以后再挂回去。
+    // 本阶段在原点挂一棵 Field_01 LOD 树，最后一档是八面体。树林和对照场景以后再挂回去。
     // attachPlantsSystem(*_mainScene, ellipsoidModel(), loadConfiguredPlantSpecies(), _options);
-    if (!attachOriginImpostorSideBySide(*_mainScene, _options))
-        std::cerr << "[impostor] attach origin/impostor side by side failed; scene continues without the card" << std::endl;
+    // if (!attachOriginImpostorSideBySide(*_mainScene, _options))
+    //     std::cerr << "[impostor] attach origin/impostor side by side failed; scene continues without the card" << std::endl;
+    attachOriginPlantLod(*_mainScene, loadConfiguredPlantSpecies(), _options);
 
     _mainScene->addChild(createCoordinateAxes(_options));
 

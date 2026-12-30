@@ -15,3 +15,8 @@
 /// 各片 LOD 直接挂在锚点下。没有 LOD 可挂时不增加节点。
 void attachPlantsSystem(vsg::Group& scene, vsg::ref_ptr<vsg::EllipsoidModel> ellipsoid,
                         const std::vector<aerovista::PlantSpeciesConfig>& species, vsg::ref_ptr<vsg::Options> options);
+
+/// 在原点挂一棵 type 0 的 LOD 树。锚点是单位矩阵。只读传入列表里先出现的 type 0。
+/// 读不到的档连同占比跳过。没有可挂的 LOD 时不增加节点。锚点不进启动时的 ComputeBounds。
+void attachOriginPlantLod(vsg::Group& scene, const std::vector<aerovista::PlantSpeciesConfig>& species,
+                          vsg::ref_ptr<vsg::Options> options);

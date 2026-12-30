@@ -245,16 +245,34 @@ namespace aerovista
         if (!screenFractionsAreValid(levels))
             return {};
 
+        vsg::ref_ptr<vsg::Node> boundMesh;
+        for (const auto& level : levels)
+        {
+            if (level.mesh)
+            {
+                boundMesh = level.mesh;
+                break;
+            }
+        }
+        if (!boundMesh)
+        {
+            vsg::log(vsg::Logger::LOGGER_WARN, "createPlantLods: no mesh lod");
+            return {};
+        }
+
         const auto pose = createSharedPose(tile.poses);
-        const auto first = createInstance(pose, levels.front().mesh);
-        const InstanceBound measured = computeBoundsForInstance(*first);
+        const auto boundInstance = createInstance(pose, boundMesh);
+        const InstanceBound measured = computeBoundsForInstance(*boundInstance);
         auto lod = vsg::LOD::create();
         lod->bound = measured.sphere;
         const auto last = levels.size() - 1;
         for (std::size_t index = 0; index < levels.size(); ++index)
         {
-            const double ratio = index == last ? 0.0 : scaledRatio(levels[index].screenFraction, measured.plantRadius, measured.sphere.radius);
-            const auto child = index == 0 ? first : createInstance(pose, levels[index].mesh);
+            const double ratio =
+                index == last ? 0.0
+                              : scaledRatio(levels[index].screenFraction, measured.plantRadius, measured.sphere.radius);
+            const auto& level = levels[index];
+            const auto child = level.mesh ? vsg::ref_ptr<vsg::Node>(createInstance(pose, level.mesh)) : level.impostor;
             lod->addChild({ratio, child});
         }
         return lod;

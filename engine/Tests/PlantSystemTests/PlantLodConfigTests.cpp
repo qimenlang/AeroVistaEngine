@@ -96,3 +96,97 @@ TEST_CASE("unreadable plant config yields no species", "[unit][plants][PLANT-lod
 
     REQUIRE(species.empty());
 }
+
+// =============================================================================
+// 省略 lodType 时该档按 mesh 读出
+// （lod分层实例.md §2、§8，码 PLANT-lod-config）。
+// 现有配置都不写 lodType，默认必须仍是网格档。
+// =============================================================================
+TEST_CASE("an omitted lod type is read as mesh", "[unit][plants][PLANT-lod-config]")
+{
+    auto species = aerovista::loadPlantSpecies(twoSpecies);
+
+    REQUIRE(species.size() == 2);
+    REQUIRE(species[0].lodConfig[0].lodType == aerovista::PlantLodKind::MESH);
+    REQUIRE(species[0].lodConfig[1].lodType == aerovista::PlantLodKind::MESH);
+    REQUIRE(species[1].lodConfig[0].lodType == aerovista::PlantLodKind::MESH);
+}
+
+// =============================================================================
+// mesh 档缺少 file 时该物种不出现，其它物种仍留下
+// （lod分层实例.md §2、§8，码 PLANT-lod-config）。
+// 只有 mesh 档要求 file。这里不写 lodType，覆盖默认 mesh 缺文件。
+// =============================================================================
+TEST_CASE("a mesh lod without a file leaves that species out", "[unit][plants][PLANT-lod-config]")
+{
+    const char* json = R"({
+        "plants": [
+            {
+                "type": 0,
+                "speciesDirectory": "models/plants/Oak",
+                "lodConfig": [
+                    { "screenFraction": 0.5, "file": "Oak_LOD1.gltf" },
+                    { "screenFraction": 0.0, "file": "Oak_LOD2.gltf" }
+                ]
+            },
+            {
+                "type": 1,
+                "speciesDirectory": "models/plants/Birch",
+                "lodConfig": [
+                    { "screenFraction": 0.5, "file": "Birch_LOD1.gltf" },
+                    { "screenFraction": 0.0 }
+                ]
+            }
+        ]
+    })";
+
+    auto species = aerovista::loadPlantSpecies(json);
+
+    REQUIRE(species.size() == 1);
+    REQUIRE(species[0].type == 0);
+}
+
+// =============================================================================
+// impostor 档不写 file，但 impostor 对象完整时仍能读出
+// （lod分层实例.md §2、§8，码 PLANT-lod-config）。
+// 图集路径保持相对 speciesDirectory 的原文。不在这里读 PNG，也不验收挂接。
+// =============================================================================
+TEST_CASE("an impostor lod without a file is still read", "[unit][plants][PLANT-lod-config]")
+{
+    const char* json = R"({
+        "plants": [
+            {
+                "type": 0,
+                "speciesDirectory": "models/plants/Oak",
+                "lodConfig": [
+                    { "screenFraction": 0.5, "file": "Oak_LOD1.gltf" },
+                    {
+                        "screenFraction": 0.0,
+                        "lodType": "impostor",
+                        "impostor": {
+                            "textures": {
+                                "baseColor": "T_Impostor_BaseColor.png",
+                                "normal": "T_Impostor_Normal.png"
+                            },
+                            "framesXY": 12,
+                            "cardSize": 18.8
+                        }
+                    }
+                ]
+            }
+        ]
+    })";
+
+    auto species = aerovista::loadPlantSpecies(json);
+
+    REQUIRE(species.size() == 1);
+    REQUIRE(species[0].lodConfig.size() == 2);
+    REQUIRE(species[0].lodConfig[0].lodType == aerovista::PlantLodKind::MESH);
+    REQUIRE(species[0].lodConfig[0].file == "Oak_LOD1.gltf");
+    REQUIRE(species[0].lodConfig[1].lodType == aerovista::PlantLodKind::IMPOSTOR);
+    REQUIRE(species[0].lodConfig[1].file.empty());
+    REQUIRE(species[0].lodConfig[1].impostor.baseColor == "T_Impostor_BaseColor.png");
+    REQUIRE(species[0].lodConfig[1].impostor.normal == "T_Impostor_Normal.png");
+    REQUIRE(species[0].lodConfig[1].impostor.framesXY == 12);
+    REQUIRE(species[0].lodConfig[1].impostor.cardSize == 18.8);
+}

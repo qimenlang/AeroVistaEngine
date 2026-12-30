@@ -58,11 +58,13 @@ namespace aerovista
         std::vector<PlantTransform> poses;
     };
 
-    // 一档是一个占比加一个网格。数组顺序是从细到粗。
+    // 一档是一个占比加一个网格或一张 impostor 卡片。数组顺序是从细到粗。
+    // mesh 与 impostor 只填其中一个。包围球取从细到粗第一档有网格的档。
     struct PlantLodMesh
     {
         double screenFraction = 0.0;
         vsg::ref_ptr<vsg::Node> mesh;
+        vsg::ref_ptr<vsg::Node> impostor;
     };
 
     // 正方形每边 forestSideNum 棵，间距 spacing 米。网格中心在原点，偶数边长时四象限棵数相同，同一 type。
@@ -90,7 +92,8 @@ namespace aerovista
     // 调用方传入一片 PlantTile，以及从细到粗的档。这里不读 glTF，也不再分片，也不从位姿重算方格中心。
     // 占比全部有限，从细到粗严格递减，最后一项为 0。不合法时记警告并返回空。
     // 合法时最后一档写入 0，其余为 占比 × 世界半径 / 单株半径。单株半径为 0 时各档写入 0。
-    // 没有位姿或档数组为空时记警告并返回空。包围球只按第一档的 computeBoundsForInstance。
+    // 没有位姿或档数组为空时记警告并返回空。包围球按从细到粗第一档网格的 computeBoundsForInstance。
+    // 没有任何网格档时记警告并返回空。impostor 档直接挂卡片，不套 InstanceNode。
     vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile, const std::vector<PlantLodMesh>& levels);
 
 } // namespace aerovista

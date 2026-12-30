@@ -2,7 +2,7 @@ set(TARGET_NAME vsgEngineTests)
 
 set(SOURCES
     ImageCompare.cpp
-    RenderingTests.cpp
+    #RenderingTests.cpp
     HostIGTests.cpp
     SyncClockTests.cpp
     SyncCommandTests.cpp

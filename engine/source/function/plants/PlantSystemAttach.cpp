@@ -1,5 +1,6 @@
 #include "function/plants/PlantSystemAttach.h"
 
+#include "function/plants/ImpostorAttach.h"
 #include "function/plants/PlantGroup.h"
 
 #include <vsg/io/Logger.h>
@@ -9,7 +10,12 @@
 #include <vsg/utils/SharedObjects.h>
 
 #include <algorithm>
+#include <optional>
 #include <vector>
+
+#ifndef RESOURCE_DIR
+#    define RESOURCE_DIR "."
+#endif
 
 namespace
 {
@@ -62,6 +68,15 @@ namespace
         return copy;
     }
 
+    vsg::ref_ptr<vsg::Options> ordinaryOptions(vsg::ref_ptr<vsg::Options> options)
+    {
+        // 枢轴要量未改写的网格。实例提示会把轴向变换写进顶点。
+        auto copy = vsg::Options::create(*options);
+        copy->sharedObjects = vsg::SharedObjects::create();
+        copy->instanceNodeHint = 0;
+        return copy;
+    }
+
     bool typeAlreadyUsed(const std::vector<int>& types, int type)
     {
         return std::find(types.begin(), types.end(), type) != types.end();
@@ -77,20 +92,106 @@ namespace
         return false;
     }
 
-    std::vector<aerovista::PlantLodMesh> loadLevels(const aerovista::PlantSpeciesConfig& species, vsg::ref_ptr<vsg::Options> options)
+    vsg::Path speciesPath(const aerovista::PlantSpeciesConfig& species, const std::string& file)
     {
-        std::vector<aerovista::PlantLodMesh> loaded;
+        return vsg::Path(RESOURCE_DIR) / species.speciesDirectory / file;
+    }
+
+    vsg::dbox localMeshBounds(const vsg::ref_ptr<vsg::Node>& mesh)
+    {
+        vsg::ComputeBounds bounds;
+        bounds.useNodeBounds = false;
+        mesh->accept(bounds);
+        return bounds.bounds;
+    }
+
+    std::optional<vsg::dvec3> firstMeshPivot(const aerovista::PlantSpeciesConfig& species, vsg::ref_ptr<vsg::Options> options)
+    {
         for (const auto& level : species.lodConfig)
         {
-            const vsg::Path path = vsg::Path(species.speciesDirectory) / vsg::Path(level.file);
-            auto mesh = vsg::read(path, options).cast<vsg::Node>();
+            if (level.lodType != aerovista::PlantLodKind::MESH)
+                continue;
+            auto mesh = vsg::read(speciesPath(species, level.file), options).cast<vsg::Node>();
             if (!mesh)
+                continue;
+            const vsg::dbox bounds = localMeshBounds(mesh);
+            if (!bounds.valid())
+                continue;
+            return (bounds.min + bounds.max) * 0.5;
+        }
+        return std::nullopt;
+    }
+
+    bool fractionsRemainValid(const std::vector<aerovista::PlantLodMesh>& loaded)
+    {
+        if (loaded.empty() || loaded.back().screenFraction != 0.0)
+            return false;
+        for (std::size_t index = 0; index + 1 < loaded.size(); ++index)
+        {
+            if (loaded[index].screenFraction <= loaded[index + 1].screenFraction)
+                return false;
+        }
+        return true;
+    }
+
+    std::optional<aerovista::PlantLodMesh> loadMeshLevel(const aerovista::PlantSpeciesConfig& species,
+                                                         const aerovista::PlantLodLevel& level,
+                                                         vsg::ref_ptr<vsg::Options> options)
+    {
+        const vsg::Path path = speciesPath(species, level.file);
+        auto mesh = vsg::read(path, options).cast<vsg::Node>();
+        if (!mesh)
+        {
+            vsg::log(vsg::Logger::LOGGER_WARN, "attachPlants: skip unreadable lod ", path);
+            return std::nullopt;
+        }
+        return aerovista::PlantLodMesh{level.screenFraction, mesh, {}};
+    }
+
+    std::optional<aerovista::PlantLodMesh> loadImpostorLevel(const aerovista::PlantSpeciesConfig& species,
+                                                             const aerovista::PlantLodLevel& level,
+                                                             const vsg::dvec3& pivot,
+                                                             vsg::ref_ptr<vsg::Options> options)
+    {
+        auto card = createPlantImpostor(species.speciesDirectory, level.impostor, pivot, options);
+        if (!card)
+        {
+            vsg::log(vsg::Logger::LOGGER_WARN, "attachPlants: skip unreadable impostor lod");
+            return std::nullopt;
+        }
+        return aerovista::PlantLodMesh{level.screenFraction, {}, card};
+    }
+
+    std::vector<aerovista::PlantLodMesh> loadLevels(const aerovista::PlantSpeciesConfig& species,
+                                                    vsg::ref_ptr<vsg::Options> meshOptions,
+                                                    vsg::ref_ptr<vsg::Options> cardOptions)
+    {
+        const auto pivot = firstMeshPivot(species, ordinaryOptions(cardOptions));
+        std::vector<aerovista::PlantLodMesh> loaded;
+        bool hasMesh = false;
+        for (const auto& level : species.lodConfig)
+        {
+            if (level.lodType == aerovista::PlantLodKind::MESH)
             {
-                vsg::log(vsg::Logger::LOGGER_WARN, "attachPlantsSystem: skip unreadable lod ", path);
+                auto mesh = loadMeshLevel(species, level, meshOptions);
+                if (!mesh)
+                    continue;
+                loaded.push_back(std::move(*mesh));
+                hasMesh = true;
                 continue;
             }
-            loaded.push_back({level.screenFraction, mesh});
+            if (!pivot)
+            {
+                vsg::log(vsg::Logger::LOGGER_WARN, "attachPlants: skip impostor lod without a mesh pivot");
+                continue;
+            }
+            auto card = loadImpostorLevel(species, level, *pivot, cardOptions);
+            if (!card)
+                continue;
+            loaded.push_back(std::move(*card));
         }
+        if (!hasMesh || !fractionsRemainValid(loaded))
+            return {};
         return loaded;
     }
 
@@ -112,6 +213,7 @@ namespace
                                const std::vector<aerovista::PlantSpeciesConfig>& species, vsg::ref_ptr<vsg::Options> options)
     {
         std::vector<int> usedTypes;
+        const auto meshes = instanceOptions(options);
         for (const auto& one : species)
         {
             if (typeAlreadyUsed(usedTypes, one.type))
@@ -122,11 +224,21 @@ namespace
             usedTypes.push_back(one.type);
             if (!tilesContainType(tiles, one.type))
                 continue;
-            const auto loaded = loadLevels(one, options);
+            const auto loaded = loadLevels(one, meshes, options);
             if (loaded.empty())
                 continue;
             addLods(anchor, tiles, one.type, loaded);
         }
+    }
+
+    const aerovista::PlantSpeciesConfig* firstTypeZero(const std::vector<aerovista::PlantSpeciesConfig>& species)
+    {
+        for (const auto& one : species)
+        {
+            if (one.type == 0)
+                return &one;
+        }
+        return nullptr;
     }
 
 } // namespace
@@ -137,8 +249,33 @@ void attachPlantsSystem(vsg::Group& scene, vsg::ref_ptr<vsg::EllipsoidModel> ell
     // 植被系统设计 §4：10×10，间距 10 米。
     const auto tiles = aerovista::splitPlantTiles(aerovista::fakeTreePose(10, 10.0f));
     auto anchor = PlantAnchor::create(anchorMatrix(ellipsoid.get()));
-    hangConfiguredSpecies(*anchor, tiles, species, instanceOptions(options));
+    hangConfiguredSpecies(*anchor, tiles, species, options);
     if (anchor->children.empty())
         return;
+    scene.addChild(anchor);
+}
+
+void attachOriginPlantLod(vsg::Group& scene, const std::vector<aerovista::PlantSpeciesConfig>& species,
+                          vsg::ref_ptr<vsg::Options> options)
+{
+    const auto* field = firstTypeZero(species);
+    if (!field)
+    {
+        vsg::log(vsg::Logger::LOGGER_WARN, "attachOriginPlantLod: no type 0 species");
+        return;
+    }
+
+    const auto loaded = loadLevels(*field, instanceOptions(options), options);
+    if (loaded.empty())
+        return;
+
+    aerovista::PlantTile tile;
+    tile.poses.resize(1);
+    auto lod = aerovista::createPlantLods(tile, loaded);
+    if (!lod)
+        return;
+
+    auto anchor = PlantAnchor::create(vsg::dmat4{});
+    anchor->addChild(lod);
     scene.addChild(anchor);
 }

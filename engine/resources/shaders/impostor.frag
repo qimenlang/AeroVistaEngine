@@ -45,7 +45,7 @@ vec2 hemiOctEncode(vec3 direction)
 
 vec2 frameUv(vec2 frameIndex, vec2 localUv, float framesXY)
 {
-    float pad = 0.5 / 256.0;
+    float pad = 0.5 / params.extra.y;
     vec2 clamped = clamp(localUv, vec2(pad), vec2(1.0 - pad));
     return (frameIndex + clamped) / framesXY;
 }

@@ -9,7 +9,18 @@
                 { "screenFraction": 0.12, "file": "SM_BlackAlder_Field_01_PP_LOD3.gltf" },
                 { "screenFraction": 0.06, "file": "SM_BlackAlder_Field_01_PP_LOD4.gltf" },
                 { "screenFraction": 0.03, "file": "SM_BlackAlder_Field_01_PP_LOD5.gltf" },
-                { "screenFraction": 0.0, "file": "SM_BlackAlder_Field_01_PP_LOD6.gltf" }
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Field_01_Summer.png",
+                            "normal": "T_Impostor_Normal_Field_01_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 18.8
+                    }
+                }
             ]
         },
         {

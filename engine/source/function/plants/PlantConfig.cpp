@@ -9,6 +9,7 @@
 #include <cmath>
 #include <limits>
 #include <optional>
+#include <string>
 
 namespace
 {
@@ -55,14 +56,70 @@ namespace
         return true;
     }
 
-    std::optional<aerovista::PlantLodLevel> readLodLevel(const vsg::Object& level)
+    enum class LodRead
     {
-        aerovista::PlantLodLevel lod;
-        if (!level.getValue("file", lod.file))
-            return std::nullopt;
+        KEEP,
+        SKIP,
+        DROP
+    };
+
+    bool readLodKind(const vsg::Object& level, aerovista::PlantLodKind& kind)
+    {
+        std::string lodType;
+        if (!level.getValue("lodType", lodType))
+        {
+            kind = aerovista::PlantLodKind::MESH;
+            return true;
+        }
+        if (lodType == "mesh")
+        {
+            kind = aerovista::PlantLodKind::MESH;
+            return true;
+        }
+        if (lodType == "impostor")
+        {
+            kind = aerovista::PlantLodKind::IMPOSTOR;
+            return true;
+        }
+        return false;
+    }
+
+    bool readImpostor(const vsg::Object& level, aerovista::PlantImpostorConfig& impostor)
+    {
+        auto object = level.getRefObject<vsg::Object>("impostor");
+        if (!object)
+            return false;
+        auto textures = object->getRefObject<vsg::Object>("textures");
+        if (!textures)
+            return false;
+        if (!textures->getValue("baseColor", impostor.baseColor) || impostor.baseColor.empty())
+            return false;
+        if (!textures->getValue("normal", impostor.normal) || impostor.normal.empty())
+            return false;
+        if (!wholeNumber(*object, "framesXY", impostor.framesXY) || impostor.framesXY < 2)
+            return false;
+        if (!object->getValue("cardSize", impostor.cardSize) || !std::isfinite(impostor.cardSize) ||
+            impostor.cardSize <= 0.0)
+            return false;
+        return true;
+    }
+
+    LodRead readLodLevel(const vsg::Object& level, aerovista::PlantLodLevel& lod)
+    {
         if (!level.getValue("screenFraction", lod.screenFraction))
-            return std::nullopt;
-        return lod;
+            return LodRead::DROP;
+        if (!readLodKind(level, lod.lodType))
+            return LodRead::DROP;
+        if (lod.lodType == aerovista::PlantLodKind::MESH)
+        {
+            if (!level.getValue("file", lod.file) || lod.file.empty())
+                return LodRead::DROP;
+            return LodRead::KEEP;
+        }
+        // impostor 档忽略 file。对象不完整时只跳过这一档。
+        if (!readImpostor(level, lod.impostor))
+            return LodRead::SKIP;
+        return LodRead::KEEP;
     }
 
     std::optional<aerovista::PlantSpeciesConfig> readSpecies(const vsg::Object& item)
@@ -78,13 +135,19 @@ namespace
 
         for (const auto& level : levels->children)
         {
-            auto lod = readLodLevel(*level);
-            if (!lod)
+            aerovista::PlantLodLevel lod;
+            const LodRead read = readLodLevel(*level, lod);
+            if (read == LodRead::DROP)
             {
                 warn("skip plant species");
                 return std::nullopt;
             }
-            species.lodConfig.push_back(std::move(*lod));
+            if (read == LodRead::SKIP)
+            {
+                warn("skip impostor lod");
+                continue;
+            }
+            species.lodConfig.push_back(std::move(lod));
         }
 
         if (const char* reason = fractionError(species.lodConfig))

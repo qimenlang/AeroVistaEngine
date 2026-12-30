@@ -25,14 +25,13 @@
 
 namespace
 {
-    constexpr float framesXY = 12.0f;
     constexpr float alphaCutoff = 0.5f;
     constexpr float metallic = 0.0f;
     constexpr float roughness = 0.6f;
     constexpr float specular = 0.098f;
-    constexpr float framePixels = 256.0f;
     // 视觉对照：卡片边长先按 Default Mesh Size 18.8 m，不再用包围盒对角线。
-    constexpr float cardSize = 18.8f;
+    constexpr float sideBySideCardSize = 18.8f;
+    constexpr int sideBySideFramesXY = 12;
 
     const vsg::Path speciesDir = vsg::Path("models/plants/SM_BlackAlder_Field_01_PP");
 
@@ -176,6 +175,8 @@ namespace
                                                       vsg::ref_ptr<vsg::Data> baseColor,
                                                       vsg::ref_ptr<vsg::Data> normal,
                                                       const vsg::vec4& pivotAndSize,
+                                                      float framesXY,
+                                                      float framePixels,
                                                       vsg::ref_ptr<vsg::Options> options)
     {
         auto configurator = vsg::GraphicsPipelineConfigurator::create(shaderSet);
@@ -221,7 +222,46 @@ namespace
         configurator->copyTo(stateGroup, options->sharedObjects);
         return stateGroup;
     }
+    vsg::Path atlasPath(const vsg::Path& speciesDirectory, const std::string& file)
+    {
+        return vsg::Path(RESOURCE_DIR) / speciesDirectory / file;
+    }
+
 } // namespace
+
+vsg::ref_ptr<vsg::Node> createPlantImpostor(const vsg::Path& speciesDirectory, const aerovista::PlantImpostorConfig& config,
+                                            const vsg::dvec3& pivot, vsg::ref_ptr<vsg::Options> options)
+{
+    const vsg::Path resourceRoot(RESOURCE_DIR);
+    auto vertex = loadCompiledStage(VK_SHADER_STAGE_VERTEX_BIT, resourceRoot / "shaders/impostor.vert", options);
+    auto fragment = loadCompiledStage(VK_SHADER_STAGE_FRAGMENT_BIT, resourceRoot / "shaders/impostor.frag", options);
+    if (!vertex || !fragment)
+        return {};
+
+    auto baseColor = loadAtlas(atlasPath(speciesDirectory, config.baseColor), options, VK_FORMAT_R8G8B8A8_SRGB);
+    auto normal = loadAtlas(atlasPath(speciesDirectory, config.normal), options, VK_FORMAT_R8G8B8A8_UNORM);
+    if (!baseColor || !normal)
+        return {};
+
+    const float framesXY = static_cast<float>(config.framesXY);
+    const float cardSize = static_cast<float>(config.cardSize);
+    const float framePixels = static_cast<float>(baseColor->width()) / framesXY;
+    if (framePixels <= 0.0f)
+    {
+        std::cerr << "[impostor] atlas width is 0" << std::endl;
+        return {};
+    }
+
+    const vsg::vec4 pivotAndSize{static_cast<float>(pivot.x), static_cast<float>(pivot.y), static_cast<float>(pivot.z),
+                                 cardSize};
+    auto stateGroup = createImpostorState(createImpostorShaderSet(vertex, fragment), baseColor, normal, pivotAndSize,
+                                          framesXY, framePixels, options);
+    if (!stateGroup)
+        return {};
+
+    stateGroup->addChild(createCard(cardSize));
+    return stateGroup;
+}
 
 bool attachOriginImpostorSideBySide(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options)
 {
@@ -244,31 +284,19 @@ bool attachOriginImpostorSideBySide(vsg::Group& scene, vsg::ref_ptr<vsg::Options
     }
 
     const vsg::dvec3 pivot = (bounds.min + bounds.max) * 0.5;
-
-    auto vertex = loadCompiledStage(VK_SHADER_STAGE_VERTEX_BIT, resourceRoot / "shaders/impostor.vert", options);
-    auto fragment = loadCompiledStage(VK_SHADER_STAGE_FRAGMENT_BIT, resourceRoot / "shaders/impostor.frag", options);
-    if (!vertex || !fragment)
+    aerovista::PlantImpostorConfig config;
+    config.baseColor = "T_Impostor_BaseColor_Field_01_Summer.png";
+    config.normal = "T_Impostor_Normal_Field_01_Summer.png";
+    config.framesXY = sideBySideFramesXY;
+    config.cardSize = sideBySideCardSize;
+    auto card = createPlantImpostor(speciesDir, config, pivot, options);
+    if (!card)
         return false;
-
-    auto baseColor = loadAtlas(resourceRoot / speciesDir / "T_Impostor_BaseColor_Field_01_Summer.png", options,
-                               VK_FORMAT_R8G8B8A8_SRGB);
-    auto normal = loadAtlas(resourceRoot / speciesDir / "T_Impostor_Normal_Field_01_Summer.png", options,
-                            VK_FORMAT_R8G8B8A8_UNORM);
-    if (!baseColor || !normal)
-        return false;
-
-    const vsg::vec4 pivotAndSize{static_cast<float>(pivot.x), static_cast<float>(pivot.y), static_cast<float>(pivot.z),
-                                 cardSize};
-    auto stateGroup = createImpostorState(createImpostorShaderSet(vertex, fragment), baseColor, normal, pivotAndSize, options);
-    if (!stateGroup)
-        return false;
-
-    stateGroup->addChild(createCard(cardSize));
 
     auto anchor = ImpostorAnchor::create();
     // 调试对照：高模实体在 (-3, 0, 0)，卡片放在 (3, 0, 0)。
     anchor->matrix = vsg::translate(5.0, 0.0, 0.0);
-    anchor->addChild(stateGroup);
+    anchor->addChild(card);
     scene.addChild(anchor);
     return true;
 }
