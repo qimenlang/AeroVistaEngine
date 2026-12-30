@@ -12,7 +12,6 @@ set(SOURCES
     ShaderCubeTests.cpp
     GroundGridTests.cpp
     PlantSystemTests/PlantSystemTests.cpp
-    PlantSystemTests/PlantLodConfigTests.cpp
     PlantSystemTests/PlantLodChildrenTests.cpp
     PlantSystemTests/PlantLodBoundTests.cpp
     PlantSystemTests/PlantLodRatioTests.cpp

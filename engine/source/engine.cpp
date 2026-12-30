@@ -750,9 +750,7 @@ namespace
             vsg::log(vsg::Logger::LOGGER_WARN, "Engine::init: unreadable plant config ", path.string());
             return {};
         }
-        std::stringstream text;
-        text << input.rdbuf();
-        return aerovista::loadPlantSpecies(text.str());
+        return aerovista::loadPlantSpeciesFile(path.string());
     }
 
 } // namespace
