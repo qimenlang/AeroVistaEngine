@@ -1,0 +1,233 @@
+{
+	"asset":
+	{
+		"version": "2.0",
+		"generator": "Unreal Engine 5.8.4"
+	},
+	"scene": 0,
+	"accessors": [
+		{
+			"bufferView": 0,
+			"count": 8634,
+			"type": "SCALAR",
+			"componentType": 5123
+		},
+		{
+			"bufferView": 1,
+			"count": 3142,
+			"type": "VEC3",
+			"componentType": 5126,
+			"min": [
+				-0.772288978,
+				-0.00158435933,
+				-0.828303993
+			],
+			"max": [
+				0.591503739,
+				1.81195235,
+				0.769004643
+			]
+		},
+		{
+			"bufferView": 2,
+			"count": 3142,
+			"type": "VEC3",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 3,
+			"count": 3142,
+			"type": "VEC4",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 4,
+			"count": 3142,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 5,
+			"count": 3142,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 6,
+			"count": 3142,
+			"type": "VEC2",
+			"componentType": 5126
+		}
+	],
+	"buffers": [
+		{
+			"uri": "SM_BlackAlder_Sapling_03_PP.bin",
+			"byteLength": 218356
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 17268,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 37704,
+			"byteOffset": 17268,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 37704,
+			"byteOffset": 54972,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 50272,
+			"byteOffset": 92676,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 25136,
+			"byteOffset": 142948,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 25136,
+			"byteOffset": 168084,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 25136,
+			"byteOffset": 193220,
+			"target": 34962
+		}
+	],
+	"images": [
+		{
+			"uri": "MI_BlackAlder_Sapling_03_BaseColor.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Sapling_03_MetallicRoughness.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Sapling_03_Normal.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Sapling_03_Occlusion.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Sapling_03_Specular.png"
+		}
+	],
+	"materials": [
+		{
+			"name": "MI_BlackAlder_Sapling_03",
+			"pbrMetallicRoughness":
+			{
+				"baseColorTexture":
+				{
+					"index": 0
+				},
+				"metallicRoughnessTexture":
+				{
+					"index": 1
+				}
+			},
+			"normalTexture":
+			{
+				"index": 2
+			},
+			"occlusionTexture":
+			{
+				"index": 3
+			},
+			"alphaMode": "MASK",
+			"alphaCutoff": 0.333299994,
+			"doubleSided": true,
+			"extensions":
+			{
+				"KHR_materials_specular":
+				{
+					"specularTexture":
+					{
+						"index": 4
+					}
+				}
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "SM_BlackAlder_Sapling_03_PP",
+			"primitives": [
+				{
+					"attributes":
+					{
+						"POSITION": 1,
+						"NORMAL": 2,
+						"TANGENT": 3,
+						"TEXCOORD_0": 4,
+						"TEXCOORD_1": 5,
+						"TEXCOORD_2": 6
+					},
+					"indices": 0,
+					"material": 0
+				}
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0
+		}
+	],
+	"samplers": [
+		{
+			"minFilter": 9987,
+			"magFilter": 9729
+		}
+	],
+	"scenes": [
+		{
+			"nodes": [
+				0
+			]
+		}
+	],
+	"textures": [
+		{
+			"name": "MI_BlackAlder_Sapling_03_BaseColor",
+			"sampler": 0,
+			"source": 0
+		},
+		{
+			"name": "MI_BlackAlder_Sapling_03_MetallicRoughness",
+			"sampler": 0,
+			"source": 1
+		},
+		{
+			"name": "MI_BlackAlder_Sapling_03_Normal",
+			"sampler": 0,
+			"source": 2
+		},
+		{
+			"name": "MI_BlackAlder_Sapling_03_Occlusion",
+			"sampler": 0,
+			"source": 3
+		},
+		{
+			"name": "MI_BlackAlder_Sapling_03_Specular",
+			"sampler": 0,
+			"source": 4
+		}
+	],
+	"extensionsUsed": [
+		"KHR_materials_specular"
+	]
+}

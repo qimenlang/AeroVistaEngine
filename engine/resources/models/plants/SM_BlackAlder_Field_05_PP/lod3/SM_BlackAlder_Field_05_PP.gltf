@@ -1,0 +1,595 @@
+{
+	"asset":
+	{
+		"version": "2.0",
+		"generator": "Unreal Engine 5.8.4"
+	},
+	"scene": 0,
+	"accessors": [
+		{
+			"bufferView": 0,
+			"count": 59763,
+			"type": "SCALAR",
+			"componentType": 5123
+		},
+		{
+			"bufferView": 1,
+			"count": 16792,
+			"type": "VEC3",
+			"componentType": 5126,
+			"min": [
+				-2.09383893,
+				-0.0292301793,
+				-2.83435869
+			],
+			"max": [
+				3.0850625,
+				6.71977425,
+				2.58506584
+			]
+		},
+		{
+			"bufferView": 2,
+			"count": 16792,
+			"type": "VEC3",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 3,
+			"count": 16792,
+			"type": "VEC4",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 4,
+			"count": 16792,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 5,
+			"count": 16792,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 6,
+			"count": 16792,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 7,
+			"count": 20541,
+			"type": "SCALAR",
+			"componentType": 5123
+		},
+		{
+			"bufferView": 8,
+			"count": 12355,
+			"type": "VEC3",
+			"componentType": 5126,
+			"min": [
+				-2.86754751,
+				0.165628582,
+				-3.65586019
+			],
+			"max": [
+				3.86926007,
+				7.41237831,
+				3.35248661
+			]
+		},
+		{
+			"bufferView": 9,
+			"count": 12355,
+			"type": "VEC3",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 10,
+			"count": 12355,
+			"type": "VEC4",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 11,
+			"count": 12355,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 12,
+			"count": 12355,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 13,
+			"count": 12355,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 14,
+			"count": 954,
+			"type": "SCALAR",
+			"componentType": 5123
+		},
+		{
+			"bufferView": 15,
+			"count": 429,
+			"type": "VEC3",
+			"componentType": 5126,
+			"min": [
+				-0.642875493,
+				0.00469139777,
+				-1.1759733
+			],
+			"max": [
+				1.79419184,
+				3.50754023,
+				1.06606042
+			]
+		},
+		{
+			"bufferView": 16,
+			"count": 429,
+			"type": "VEC3",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 17,
+			"count": 429,
+			"type": "VEC4",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 18,
+			"count": 429,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 19,
+			"count": 429,
+			"type": "VEC2",
+			"componentType": 5126
+		},
+		{
+			"bufferView": 20,
+			"count": 429,
+			"type": "VEC2",
+			"componentType": 5126
+		}
+	],
+	"buffers": [
+		{
+			"uri": "SM_BlackAlder_Field_05_PP.bin",
+			"byteLength": 2055384
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 119526,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 201504,
+			"byteOffset": 119528,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 201504,
+			"byteOffset": 321032,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 268672,
+			"byteOffset": 522536,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 134336,
+			"byteOffset": 791208,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 134336,
+			"byteOffset": 925544,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 134336,
+			"byteOffset": 1059880,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 41082,
+			"byteOffset": 1194216,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 148260,
+			"byteOffset": 1235300,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 148260,
+			"byteOffset": 1383560,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 197680,
+			"byteOffset": 1531820,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 98840,
+			"byteOffset": 1729500,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 98840,
+			"byteOffset": 1828340,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 98840,
+			"byteOffset": 1927180,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1908,
+			"byteOffset": 2026020,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 5148,
+			"byteOffset": 2027928,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 5148,
+			"byteOffset": 2033076,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 6864,
+			"byteOffset": 2038224,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3432,
+			"byteOffset": 2045088,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3432,
+			"byteOffset": 2048520,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3432,
+			"byteOffset": 2051952,
+			"target": 34962
+		}
+	],
+	"images": [
+		{
+			"uri": "MI_BlackAlder_Field_05_Tileable_BaseColor.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Tileable_MetallicRoughness.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Tileable_Normal.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Tileable_Occlusion.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Tileable_Specular.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_TwoSided_BaseColor.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_TwoSided_MetallicRoughness.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_TwoSided_Normal.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_TwoSided_Occlusion.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_TwoSided_Specular.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Decoration_BaseColor.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Decoration_MetallicRoughness.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Decoration_Normal.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Decoration_Occlusion.png"
+		},
+		{
+			"uri": "MI_BlackAlder_Field_05_Decoration_Specular.png"
+		}
+	],
+	"materials": [
+		{
+			"name": "MI_BlackAlder_Field_05_Tileable",
+			"pbrMetallicRoughness":
+			{
+				"baseColorTexture":
+				{
+					"index": 0
+				},
+				"metallicRoughnessTexture":
+				{
+					"index": 1
+				}
+			},
+			"normalTexture":
+			{
+				"index": 2
+			},
+			"occlusionTexture":
+			{
+				"index": 3
+			},
+			"alphaMode": "MASK",
+			"alphaCutoff": 0.333299994,
+			"extensions":
+			{
+				"KHR_materials_specular":
+				{
+					"specularTexture":
+					{
+						"index": 4
+					}
+				}
+			}
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_TwoSided",
+			"pbrMetallicRoughness":
+			{
+				"baseColorTexture":
+				{
+					"index": 5
+				},
+				"metallicRoughnessTexture":
+				{
+					"index": 6
+				}
+			},
+			"normalTexture":
+			{
+				"index": 7
+			},
+			"occlusionTexture":
+			{
+				"index": 8
+			},
+			"alphaMode": "MASK",
+			"alphaCutoff": 0.333299994,
+			"doubleSided": true,
+			"extensions":
+			{
+				"KHR_materials_specular":
+				{
+					"specularTexture":
+					{
+						"index": 9
+					}
+				}
+			}
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Decoration",
+			"pbrMetallicRoughness":
+			{
+				"baseColorTexture":
+				{
+					"index": 10
+				},
+				"metallicRoughnessTexture":
+				{
+					"index": 11
+				}
+			},
+			"normalTexture":
+			{
+				"index": 12
+			},
+			"occlusionTexture":
+			{
+				"index": 13
+			},
+			"alphaMode": "MASK",
+			"alphaCutoff": 0.333299994,
+			"extensions":
+			{
+				"KHR_materials_specular":
+				{
+					"specularTexture":
+					{
+						"index": 14
+					}
+				}
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "SM_BlackAlder_Field_05_PP",
+			"primitives": [
+				{
+					"attributes":
+					{
+						"POSITION": 1,
+						"NORMAL": 2,
+						"TANGENT": 3,
+						"TEXCOORD_0": 4,
+						"TEXCOORD_1": 5,
+						"TEXCOORD_2": 6
+					},
+					"indices": 0,
+					"material": 0
+				},
+				{
+					"attributes":
+					{
+						"POSITION": 8,
+						"NORMAL": 9,
+						"TANGENT": 10,
+						"TEXCOORD_0": 11,
+						"TEXCOORD_1": 12,
+						"TEXCOORD_2": 13
+					},
+					"indices": 7,
+					"material": 1
+				},
+				{
+					"attributes":
+					{
+						"POSITION": 15,
+						"NORMAL": 16,
+						"TANGENT": 17,
+						"TEXCOORD_0": 18,
+						"TEXCOORD_1": 19,
+						"TEXCOORD_2": 20
+					},
+					"indices": 14,
+					"material": 2
+				}
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0
+		}
+	],
+	"samplers": [
+		{
+			"minFilter": 9987,
+			"magFilter": 9729
+		}
+	],
+	"scenes": [
+		{
+			"nodes": [
+				0
+			]
+		}
+	],
+	"textures": [
+		{
+			"name": "MI_BlackAlder_Field_05_Tileable_BaseColor",
+			"sampler": 0,
+			"source": 0
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Tileable_MetallicRoughness",
+			"sampler": 0,
+			"source": 1
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Tileable_Normal",
+			"sampler": 0,
+			"source": 2
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Tileable_Occlusion",
+			"sampler": 0,
+			"source": 3
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Tileable_Specular",
+			"sampler": 0,
+			"source": 4
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_TwoSided_BaseColor",
+			"sampler": 0,
+			"source": 5
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_TwoSided_MetallicRoughness",
+			"sampler": 0,
+			"source": 6
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_TwoSided_Normal",
+			"sampler": 0,
+			"source": 7
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_TwoSided_Occlusion",
+			"sampler": 0,
+			"source": 8
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_TwoSided_Specular",
+			"sampler": 0,
+			"source": 9
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Decoration_BaseColor",
+			"sampler": 0,
+			"source": 10
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Decoration_MetallicRoughness",
+			"sampler": 0,
+			"source": 11
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Decoration_Normal",
+			"sampler": 0,
+			"source": 12
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Decoration_Occlusion",
+			"sampler": 0,
+			"source": 13
+		},
+		{
+			"name": "MI_BlackAlder_Field_05_Decoration_Specular",
+			"sampler": 0,
+			"source": 14
+		}
+	],
+	"extensionsUsed": [
+		"KHR_materials_specular"
+	]
+}
