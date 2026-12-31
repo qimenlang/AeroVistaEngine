@@ -4,11 +4,26 @@
             "type": 0,
             "speciesDirectory": "models/plants/SM_BlackAlder_Field_01_PP",
             "lodConfig": [
-                { "screenFraction": 0.5, "file": "SM_BlackAlder_Field_01_PP_LOD1.gltf" },
-                { "screenFraction": 0.25, "file": "SM_BlackAlder_Field_01_PP_LOD2.gltf" },
-                { "screenFraction": 0.12, "file": "SM_BlackAlder_Field_01_PP_LOD3.gltf" },
-                { "screenFraction": 0.06, "file": "SM_BlackAlder_Field_01_PP_LOD4.gltf" },
-                { "screenFraction": 0.03, "file": "SM_BlackAlder_Field_01_PP_LOD5.gltf" },
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Field_01_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Field_01_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Field_01_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Field_01_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Field_01_PP_LOD5.gltf"
+                },
                 {
                     "screenFraction": 0.0,
                     "lodType": "impostor",
@@ -25,11 +40,604 @@
         },
         {
             "type": 1,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Field_02_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Field_02_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Field_02_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Field_02_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Field_02_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Field_02_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Field_02_Summer.png",
+                            "normal": "T_Impostor_Normal_Field_02_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 2,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Field_03_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Field_03_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Field_03_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Field_03_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Field_03_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Field_03_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Field_03_Summer.png",
+                            "normal": "T_Impostor_Normal_Field_03_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 3,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Field_04_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Field_04_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Field_04_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Field_04_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Field_04_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Field_04_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Field_04_Summer.png",
+                            "normal": "T_Impostor_Normal_Field_04_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 4,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Field_05_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Field_05_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Field_05_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Field_05_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Field_05_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Field_05_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Field_05_Summer.png",
+                            "normal": "T_Impostor_Normal_Field_05_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 5,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_01_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_01_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_01_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_01_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_01_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Forest_01_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Forest_01_Summer.png",
+                            "normal": "T_Impostor_Normal_Forest_01_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 6,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_02_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_02_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_02_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_02_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_02_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Forest_02_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Forest_02_Summer.png",
+                            "normal": "T_Impostor_Normal_Forest_02_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 7,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_03_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_03_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_03_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_03_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_03_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Forest_03_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Forest_03_Summer.png",
+                            "normal": "T_Impostor_Normal_Forest_03_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 8,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_04_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_04_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_04_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_04_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_04_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Forest_04_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Forest_04_Summer.png",
+                            "normal": "T_Impostor_Normal_Forest_04_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 9,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_05_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_05_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_05_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_05_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_05_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Forest_05_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Forest_05_Summer.png",
+                            "normal": "T_Impostor_Normal_Forest_05_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 10,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_06_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_06_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_06_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_06_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_06_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.03125,
+                    "file": "SM_BlackAlder_Forest_06_PP_LOD5.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "lodType": "impostor",
+                    "impostor": {
+                        "textures": {
+                            "baseColor": "T_Impostor_BaseColor_Forest_06_Summer.png",
+                            "normal": "T_Impostor_Normal_Forest_06_Summer.png"
+                        },
+                        "framesXY": 12,
+                        "cardSize": 30
+                    }
+                }
+            ]
+        },
+        {
+            "type": 11,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_07_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_07_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_07_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_07_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_07_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Forest_07_PP_LOD5.gltf"
+                }
+            ]
+        },
+        {
+            "type": 12,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_08_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_08_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_08_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_08_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_08_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Forest_08_PP_LOD5.gltf"
+                }
+            ]
+        },
+        {
+            "type": 13,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Forest_09_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Forest_09_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Forest_09_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.125,
+                    "file": "SM_BlackAlder_Forest_09_PP_LOD3.gltf"
+                },
+                {
+                    "screenFraction": 0.0625,
+                    "file": "SM_BlackAlder_Forest_09_PP_LOD4.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Forest_09_PP_LOD5.gltf"
+                }
+            ]
+        },
+        {
+            "type": 14,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Sapling_01_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Sapling_01_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Sapling_01_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Sapling_01_PP_LOD3.gltf"
+                }
+            ]
+        },
+        {
+            "type": 15,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Sapling_02_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Sapling_02_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Sapling_02_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Sapling_02_PP_LOD3.gltf"
+                }
+            ]
+        },
+        {
+            "type": 16,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Sapling_03_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Sapling_03_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Sapling_03_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Sapling_03_PP_LOD3.gltf"
+                }
+            ]
+        },
+        {
+            "type": 17,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Sapling_04_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Sapling_04_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Sapling_04_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Sapling_04_PP_LOD3.gltf"
+                }
+            ]
+        },
+        {
+            "type": 18,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Sapling_05_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Sapling_05_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Sapling_05_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Sapling_05_PP_LOD3.gltf"
+                }
+            ]
+        },
+        {
+            "type": 19,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Sapling_06_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Sapling_06_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Sapling_06_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Sapling_06_PP_LOD3.gltf"
+                }
+            ]
+        },
+        {
+            "type": 20,
             "speciesDirectory": "models/plants/SM_BlackAlder_Seedling_01_PP",
             "lodConfig": [
-                { "screenFraction": 0.4, "file": "SM_BlackAlder_Seedling_01_PP_LOD1.gltf" },
-                { "screenFraction": 0.15, "file": "SM_BlackAlder_Seedling_01_PP_LOD2.gltf" },
-                { "screenFraction": 0.0, "file": "SM_BlackAlder_Seedling_01_PP_LOD3.gltf" }
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Seedling_01_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Seedling_01_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Seedling_01_PP_LOD3.gltf"
+                }
+            ]
+        },
+        {
+            "type": 21,
+            "speciesDirectory": "models/plants/SM_BlackAlder_Seedling_02_PP",
+            "lodConfig": [
+                {
+                    "screenFraction": 0.5,
+                    "file": "SM_BlackAlder_Seedling_02_PP_LOD1.gltf"
+                },
+                {
+                    "screenFraction": 0.25,
+                    "file": "SM_BlackAlder_Seedling_02_PP_LOD2.gltf"
+                },
+                {
+                    "screenFraction": 0.0,
+                    "file": "SM_BlackAlder_Seedling_02_PP_LOD3.gltf"
+                }
             ]
         }
     ]
