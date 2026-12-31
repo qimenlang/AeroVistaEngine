@@ -40,7 +40,7 @@ TEST_CASE("engine loads a local glTF entity as Z-up", "[integration][pose][load]
     engine.extent = {640, 480};
     engine.showWindow = false;
     EntitiesConfig cfg(
-        R"([{ "id": 1, "model": "models/plants/SM_BlackAlder_Field_01_PP/SM_BlackAlder_Field_01_PP_LOD1.gltf", )"
+        R"([{ "id": 1, "model": "models/plants/SM_BlackAlder_Field_01_PP/lod1/SM_BlackAlder_Field_01_PP.gltf", )"
         R"("pose": { "local": { "position": [-5.0, 0.0, 0.0], "eulerYprDeg": [0.0, 0.0, 0.0] } } }])");
     REQUIRE(engine.loadConfig(cfg.cfgFile->path()));
     REQUIRE(engine.init());

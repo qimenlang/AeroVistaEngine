@@ -7,7 +7,7 @@
 namespace
 {
     constexpr const char* modelDirectory = "models/plants/SM_BlackAlder_Field_01_PP";
-    constexpr const char* modelPrefix = "SM_BlackAlder_Field_01_PP_LOD";
+    constexpr const char* modelFile = "SM_BlackAlder_Field_01_PP.gltf";
 
     // 与实例树林同一 LLA，本地偏移到林缘外侧，方便单独观察 LOD 切换。
     const vsg::dvec3 lodLla{39.9087, 116.3975, 0.0};
@@ -32,8 +32,7 @@ namespace
 
     vsg::Path lodModelPath(int lodIndex)
     {
-        return vsg::Path(RESOURCE_DIR) / modelDirectory /
-               (std::string(modelPrefix) + std::to_string(lodIndex) + ".gltf");
+        return vsg::Path(RESOURCE_DIR) / modelDirectory / ("lod" + std::to_string(lodIndex)) / modelFile;
     }
 
     vsg::dsphere computeBound(const vsg::ref_ptr<vsg::Node>& node)

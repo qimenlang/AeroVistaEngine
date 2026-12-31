@@ -266,7 +266,7 @@ vsg::ref_ptr<vsg::Node> createPlantImpostor(const vsg::Path& speciesDirectory, c
 bool attachOriginImpostorSideBySide(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options)
 {
     const vsg::Path resourceRoot(RESOURCE_DIR);
-    const vsg::Path lod1Path = resourceRoot / speciesDir / "SM_BlackAlder_Field_01_PP_LOD1.gltf";
+    const vsg::Path lod1Path = resourceRoot / speciesDir / "lod1" / "SM_BlackAlder_Field_01_PP.gltf";
     // 这里只量 LOD1 包围盒定枢轴，不画这份网格。普通读入即可；实例提示会把轴向变换写进顶点，
     // 引擎 Options 的 SharedObjects 会让这次写入改到已经装进场景的实体网格。
     auto mesh = vsg::read(lod1Path, options).cast<vsg::Node>();

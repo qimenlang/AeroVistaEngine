@@ -120,9 +120,9 @@ namespace
 TEST_CASE("ordinary and instance reads of a plant mesh yield different boxes", "[integration][plants][PLANT-mesh-bounds]")
 {
     const char* files[] = {
-        "models/plants/SM_BlackAlder_Seedling_01_PP/SM_BlackAlder_Seedling_01_PP_LOD1.gltf",
-        "models/plants/SM_BlackAlder_Seedling_01_PP/SM_BlackAlder_Seedling_01_PP_LOD3.gltf",
-        "models/plants/SM_BlackAlder_Sapling_01_PP/SM_BlackAlder_Sapling_01_PP_LOD1.gltf",
+        "models/plants/SM_BlackAlder_Seedling_01_PP/lod1/SM_BlackAlder_Seedling_01_PP.gltf",
+        "models/plants/SM_BlackAlder_Seedling_01_PP/lod3/SM_BlackAlder_Seedling_01_PP.gltf",
+        "models/plants/SM_BlackAlder_Sapling_01_PP/lod1/SM_BlackAlder_Sapling_01_PP.gltf",
     };
 
     const auto plain = meshOptions({});

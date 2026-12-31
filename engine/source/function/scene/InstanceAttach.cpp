@@ -9,10 +9,10 @@
 namespace
 {
     constexpr const char* modelDirectory = "models/plants/SM_BlackAlder_Field_01_PP";
-    constexpr const char* modelPrefix = "SM_BlackAlder_Field_01_PP_LOD";
+    constexpr const char* modelFile = "SM_BlackAlder_Field_01_PP.gltf";
     // 非 LOD 模式仍用单档网格，便于和旧三种挂法对比。
     constexpr const char* singleModelPath =
-        "models/plants/SM_BlackAlder_Field_01_PP/SM_BlackAlder_Field_01_PP_LOD6.gltf";
+        "models/plants/SM_BlackAlder_Field_01_PP/lod6/SM_BlackAlder_Field_01_PP.gltf";
 
     constexpr int instancesPerSide = 30;
     constexpr int tileSide = 10;
@@ -106,8 +106,7 @@ namespace
 
     vsg::Path lodModelPath(int lodIndex)
     {
-        return vsg::Path(RESOURCE_DIR) / modelDirectory /
-               (std::string(modelPrefix) + std::to_string(lodIndex) + ".gltf");
+        return vsg::Path(RESOURCE_DIR) / modelDirectory / ("lod" + std::to_string(lodIndex)) / modelFile;
     }
 
     vsg::ref_ptr<vsg::InstanceNode> createInstanceNode(vsg::ref_ptr<vsg::vec3Array> translations,

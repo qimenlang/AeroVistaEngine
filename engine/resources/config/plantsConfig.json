@@ -6,23 +6,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Field_01_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Field_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Field_01_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Field_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Field_01_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Field_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Field_01_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Field_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Field_01_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Field_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -44,23 +44,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Field_02_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Field_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Field_02_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Field_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Field_02_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Field_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Field_02_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Field_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Field_02_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Field_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -82,23 +82,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Field_03_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Field_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Field_03_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Field_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Field_03_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Field_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Field_03_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Field_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Field_03_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Field_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -120,23 +120,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Field_04_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Field_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Field_04_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Field_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Field_04_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Field_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Field_04_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Field_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Field_04_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Field_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -158,23 +158,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Field_05_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Field_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Field_05_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Field_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Field_05_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Field_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Field_05_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Field_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Field_05_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Field_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -196,23 +196,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_01_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_01_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_01_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_01_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Forest_01_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -234,23 +234,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_02_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_02_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_02_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_02_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Forest_02_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -272,23 +272,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_03_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_03_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_03_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_03_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Forest_03_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -310,23 +310,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_04_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_04_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_04_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_04_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Forest_04_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -348,23 +348,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_05_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_05_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_05_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_05_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Forest_05_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -386,23 +386,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_06_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_06_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_06_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_06_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_06_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_06_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_06_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_06_PP.gltf"
                 },
                 {
                     "screenFraction": 0.03125,
-                    "file": "SM_BlackAlder_Forest_06_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_06_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
@@ -424,23 +424,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_07_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_07_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_07_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_07_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_07_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_07_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_07_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_07_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Forest_07_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_07_PP.gltf"
                 }
             ]
         },
@@ -450,23 +450,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_08_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_08_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_08_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_08_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_08_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_08_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_08_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_08_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Forest_08_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_08_PP.gltf"
                 }
             ]
         },
@@ -476,23 +476,23 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Forest_09_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Forest_09_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Forest_09_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Forest_09_PP.gltf"
                 },
                 {
                     "screenFraction": 0.125,
-                    "file": "SM_BlackAlder_Forest_09_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Forest_09_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0625,
-                    "file": "SM_BlackAlder_Forest_09_PP_LOD4.gltf"
+                    "file": "lod4/SM_BlackAlder_Forest_09_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Forest_09_PP_LOD5.gltf"
+                    "file": "lod5/SM_BlackAlder_Forest_09_PP.gltf"
                 }
             ]
         },
@@ -502,15 +502,15 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Sapling_01_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Sapling_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Sapling_01_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Sapling_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Sapling_01_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Sapling_01_PP.gltf"
                 }
             ]
         },
@@ -520,15 +520,15 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Sapling_02_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Sapling_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Sapling_02_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Sapling_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Sapling_02_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Sapling_02_PP.gltf"
                 }
             ]
         },
@@ -538,15 +538,15 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Sapling_03_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Sapling_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Sapling_03_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Sapling_03_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Sapling_03_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Sapling_03_PP.gltf"
                 }
             ]
         },
@@ -556,15 +556,15 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Sapling_04_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Sapling_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Sapling_04_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Sapling_04_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Sapling_04_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Sapling_04_PP.gltf"
                 }
             ]
         },
@@ -574,15 +574,15 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Sapling_05_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Sapling_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Sapling_05_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Sapling_05_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Sapling_05_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Sapling_05_PP.gltf"
                 }
             ]
         },
@@ -592,15 +592,15 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Sapling_06_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Sapling_06_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Sapling_06_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Sapling_06_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Sapling_06_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Sapling_06_PP.gltf"
                 }
             ]
         },
@@ -610,15 +610,15 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Seedling_01_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Seedling_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Seedling_01_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Seedling_01_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Seedling_01_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Seedling_01_PP.gltf"
                 }
             ]
         },
@@ -628,15 +628,15 @@
             "lodConfig": [
                 {
                     "screenFraction": 0.5,
-                    "file": "SM_BlackAlder_Seedling_02_PP_LOD1.gltf"
+                    "file": "lod1/SM_BlackAlder_Seedling_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.25,
-                    "file": "SM_BlackAlder_Seedling_02_PP_LOD2.gltf"
+                    "file": "lod2/SM_BlackAlder_Seedling_02_PP.gltf"
                 },
                 {
                     "screenFraction": 0.0,
-                    "file": "SM_BlackAlder_Seedling_02_PP_LOD3.gltf"
+                    "file": "lod3/SM_BlackAlder_Seedling_02_PP.gltf"
                 }
             ]
         }

@@ -109,8 +109,8 @@ SCENARIO("a scene with plants hangs the configured plant instance",
                     "type": 0,
                     "speciesDirectory": "models/plants/SM_BlackAlder_Field_01_PP",
                     "lodConfig": [
-                        { "screenFraction": 0.5, "file": "SM_BlackAlder_Field_01_PP_LOD1.gltf" },
-                        { "screenFraction": 0.0, "file": "SM_BlackAlder_Field_01_PP_LOD2.gltf" }
+                        { "screenFraction": 0.5, "file": "lod1/SM_BlackAlder_Field_01_PP.gltf" },
+                        { "screenFraction": 0.0, "file": "lod2/SM_BlackAlder_Field_01_PP.gltf" }
                     ]
                 }
             ]

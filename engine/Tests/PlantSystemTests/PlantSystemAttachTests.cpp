@@ -85,9 +85,9 @@ namespace
         aerovista::PlantSpeciesConfig species;
         species.type = type;
         species.speciesDirectory = "models/plants/SM_BlackAlder_Seedling_01_PP";
-        species.lodConfig.push_back({"SM_BlackAlder_Seedling_01_PP_LOD1.gltf", 0.4});
-        species.lodConfig.push_back({"SM_BlackAlder_Seedling_01_PP_LOD2.gltf", 0.2});
-        species.lodConfig.push_back({"SM_BlackAlder_Seedling_01_PP_LOD3.gltf", 0.0});
+        species.lodConfig.push_back({"lod1/SM_BlackAlder_Seedling_01_PP.gltf", 0.4});
+        species.lodConfig.push_back({"lod2/SM_BlackAlder_Seedling_01_PP.gltf", 0.2});
+        species.lodConfig.push_back({"lod3/SM_BlackAlder_Seedling_01_PP.gltf", 0.0});
         return species;
     }
 
@@ -96,12 +96,12 @@ namespace
         aerovista::PlantSpeciesConfig species;
         species.type = type;
         species.speciesDirectory = "models/plants/SM_BlackAlder_Field_01_PP";
-        species.lodConfig.push_back({"SM_BlackAlder_Field_01_PP_LOD1.gltf", 0.5});
-        species.lodConfig.push_back({"SM_BlackAlder_Field_01_PP_LOD2.gltf", 0.4});
-        species.lodConfig.push_back({"SM_BlackAlder_Field_01_PP_LOD3.gltf", 0.3});
-        species.lodConfig.push_back({"SM_BlackAlder_Field_01_PP_LOD4.gltf", 0.2});
-        species.lodConfig.push_back({"SM_BlackAlder_Field_01_PP_LOD5.gltf", 0.1});
-        species.lodConfig.push_back({"SM_BlackAlder_Field_01_PP_LOD6.gltf", 0.0});
+        species.lodConfig.push_back({"lod1/SM_BlackAlder_Field_01_PP.gltf", 0.5});
+        species.lodConfig.push_back({"lod2/SM_BlackAlder_Field_01_PP.gltf", 0.4});
+        species.lodConfig.push_back({"lod3/SM_BlackAlder_Field_01_PP.gltf", 0.3});
+        species.lodConfig.push_back({"lod4/SM_BlackAlder_Field_01_PP.gltf", 0.2});
+        species.lodConfig.push_back({"lod5/SM_BlackAlder_Field_01_PP.gltf", 0.1});
+        species.lodConfig.push_back({"lod6/SM_BlackAlder_Field_01_PP.gltf", 0.0});
         return species;
     }
 
