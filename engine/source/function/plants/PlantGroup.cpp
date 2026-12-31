@@ -272,7 +272,11 @@ namespace aerovista
                 index == last ? 0.0
                               : scaledRatio(levels[index].screenFraction, measured.plantRadius, measured.sphere.radius);
             const auto& level = levels[index];
-            const auto child = level.mesh ? vsg::ref_ptr<vsg::Node>(createInstance(pose, level.mesh)) : level.impostor;
+            vsg::ref_ptr<vsg::Node> child;
+            if (level.mesh)
+                child = createInstance(pose, level.mesh);
+            else if (level.impostor)
+                child = createInstance(pose, level.impostor);
             lod->addChild({ratio, child});
         }
         return lod;

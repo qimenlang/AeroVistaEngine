@@ -26,6 +26,7 @@ layout(location = 0) in vec3 eyePos;
 layout(location = 1) in vec3 viewDir;
 layout(location = 2) in vec2 cardUv;
 layout(location = 3) in vec3 viewObj;
+layout(location = 4) in vec4 instanceRotation;
 
 layout(location = 0) out vec4 outColor;
 
@@ -34,6 +35,16 @@ layout(push_constant) uniform PushConstants
     mat4 projection;
     mat4 modelView;
 } pc;
+
+vec3 rotate(vec4 q, vec3 v)
+{
+    vec3 qvec = vec3(q[0], q[1], q[2]);
+    vec3 uv = cross(qvec, v);
+    vec3 uuv = cross(qvec, uv);
+    uv *= (2.0 * q[3]);
+    uuv *= 2.0;
+    return v + uv + uuv;
+}
 
 vec2 hemiOctEncode(vec3 direction)
 {
@@ -139,7 +150,7 @@ void main()
 
     vec4 normalSample = sampleBlended(normalMap, frame0, frame1, frame2, weights, cardUv, framesXY);
     vec3 normalObj = normalize(normalSample.xyz * 2.0 - 1.0);
-    vec3 n = normalize(mat3(pc.modelView) * normalObj);
+    vec3 n = normalize(mat3(pc.modelView) * rotate(instanceRotation, normalObj));
     if (!gl_FrontFacing)
         n = -n;
 

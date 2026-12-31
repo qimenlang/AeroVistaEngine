@@ -309,7 +309,7 @@ namespace
             placed->matrix = vsg::translate(instance.position.x, instance.position.y, instance.position.z) *
                              vsg::rotate(vsg::dquat(rotationFromYpr(instance.eulerYprDeg))) *
                              vsg::scale(instance.scale.x, instance.scale.y, instance.scale.z);
-            placed->addChild(card);
+            placed->addChild(wrapPlantImpostor(card));
             anchor.addChild(placed);
         }
     }

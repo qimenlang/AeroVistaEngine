@@ -2,9 +2,11 @@
 
 #include <vsg/core/Array.h>
 #include <vsg/io/read.h>
+#include <vsg/maths/quat.h>
+#include <vsg/nodes/InstanceDrawIndexed.h>
+#include <vsg/nodes/InstanceNode.h>
 #include <vsg/nodes/MatrixTransform.h>
 #include <vsg/nodes/StateGroup.h>
-#include <vsg/nodes/VertexIndexDraw.h>
 #include <vsg/state/RasterizationState.h>
 #include <vsg/state/Sampler.h>
 #include <vsg/utils/ComputeBounds.h>
@@ -139,6 +141,9 @@ namespace
     {
         auto shaderSet = vsg::ShaderSet::create(vsg::ShaderStages{vertex, fragment});
         shaderSet->addAttributeBinding("inPosition", "", 0, VK_FORMAT_R32G32B32_SFLOAT, {});
+        shaderSet->addAttributeBinding("inTranslation", "", 1, VK_FORMAT_R32G32B32_SFLOAT, {});
+        shaderSet->addAttributeBinding("inRotation", "", 2, VK_FORMAT_R32G32B32A32_SFLOAT, {});
+        shaderSet->addAttributeBinding("inScale", "", 3, VK_FORMAT_R32G32B32_SFLOAT, {});
         shaderSet->addDescriptorBinding("lightData", "", 0, 0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1,
                                         VK_SHADER_STAGE_FRAGMENT_BIT, {});
         shaderSet->addDescriptorBinding("baseColorMap", "", 1, 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1,
@@ -163,11 +168,10 @@ namespace
         });
         auto indices = vsg::ushortArray::create({0, 1, 2, 0, 2, 3});
 
-        auto draw = vsg::VertexIndexDraw::create();
+        auto draw = vsg::InstanceDrawIndexed::create();
         draw->assignArrays({vertices});
         draw->assignIndices(indices);
         draw->indexCount = 6;
-        draw->instanceCount = 1;
         return draw;
     }
 
@@ -200,7 +204,13 @@ namespace
 
         vsg::DataList arrays;
         auto vertices = vsg::vec3Array::create(4);
-        if (!configurator->assignArray(arrays, "inPosition", VK_VERTEX_INPUT_RATE_VERTEX, vertices))
+        auto translations = vsg::vec3Array::create(1);
+        auto rotations = vsg::quatArray::create(1);
+        auto scales = vsg::vec3Array::create(1, vsg::vec3{1.0f, 1.0f, 1.0f});
+        if (!configurator->assignArray(arrays, "inPosition", VK_VERTEX_INPUT_RATE_VERTEX, vertices) ||
+            !configurator->assignArray(arrays, "inTranslation", VK_VERTEX_INPUT_RATE_INSTANCE, translations) ||
+            !configurator->assignArray(arrays, "inRotation", VK_VERTEX_INPUT_RATE_INSTANCE, rotations) ||
+            !configurator->assignArray(arrays, "inScale", VK_VERTEX_INPUT_RATE_INSTANCE, scales))
         {
             std::cerr << "[impostor] failed to assign card vertices" << std::endl;
             return {};
@@ -263,6 +273,18 @@ vsg::ref_ptr<vsg::Node> createPlantImpostor(const vsg::Path& speciesDirectory, c
     return stateGroup;
 }
 
+vsg::ref_ptr<vsg::Node> wrapPlantImpostor(vsg::ref_ptr<vsg::Node> card)
+{
+    auto instance = vsg::InstanceNode::create();
+    instance->setTranslations(vsg::vec3Array::create(1, vsg::vec3{0.0f, 0.0f, 0.0f}));
+    instance->setRotations(vsg::quatArray::create(1, vsg::quat{0.0f, 0.0f, 0.0f, 1.0f}));
+    instance->setScales(vsg::vec3Array::create(1, vsg::vec3{1.0f, 1.0f, 1.0f}));
+    instance->firstInstance = 0;
+    instance->instanceCount = 1;
+    instance->child = card;
+    return instance;
+}
+
 bool attachOriginImpostorSideBySide(vsg::Group& scene, vsg::ref_ptr<vsg::Options> options)
 {
     const vsg::Path resourceRoot(RESOURCE_DIR);
@@ -296,7 +318,7 @@ bool attachOriginImpostorSideBySide(vsg::Group& scene, vsg::ref_ptr<vsg::Options
     auto anchor = ImpostorAnchor::create();
     // 调试对照：高模实体在 (-3, 0, 0)，卡片放在 (3, 0, 0)。
     anchor->matrix = vsg::translate(5.0, 0.0, 0.0);
-    anchor->addChild(card);
+    anchor->addChild(wrapPlantImpostor(card));
     scene.addChild(anchor);
     return true;
 }

@@ -93,7 +93,7 @@ namespace aerovista
     // 占比全部有限，从细到粗严格递减，最后一项为 0。不合法时记警告并返回空。
     // 合法时最后一档写入 0，其余为 占比 × 世界半径 / 单株半径。单株半径为 0 时各档写入 0。
     // 没有位姿或档数组为空时记警告并返回空。包围球按从细到粗第一档网格的 computeBoundsForInstance。
-    // 没有任何网格档时记警告并返回空。impostor 档直接挂卡片，不套 InstanceNode。
+    // 没有任何网格档时记警告并返回空。mesh 档和 impostor 档都套 InstanceNode，共用这一片的位姿。
     vsg::ref_ptr<vsg::LOD> createPlantLods(const PlantTile& tile, const std::vector<PlantLodMesh>& levels);
 
 } // namespace aerovista

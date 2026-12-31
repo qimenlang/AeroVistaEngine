@@ -149,3 +149,40 @@ TEST_CASE("one LOD's levels share a single pose buffer", "[unit][plants][PLANT-l
     REQUIRE(rotations->at(1) == besideRotation);
     REQUIRE(scales->at(1) == besideScale);
 }
+
+// =============================================================================
+// 一片里两棵树切到 impostor 档时，卡片按这两棵的位姿铺开
+// （lod分层实例.md §3、§8，码 PLANT-lod-impostor-pose）。
+// 只验收 impostor 档是 InstanceNode，且 translations 里有这两棵的位置。
+// 不验收卡片朝向、图集采样，也不验收占比写入值。
+// =============================================================================
+TEST_CASE("impostor lod places one card at each instance pose", "[unit][plants][PLANT-lod-impostor-pose]")
+{
+    const vsg::vec3 origin{0.0f, 0.0f, 0.0f};
+    const vsg::vec3 beside{10.0f, 0.0f, 0.0f};
+    auto mesh = vsg::Node::create();
+    auto card = vsg::Node::create();
+
+    aerovista::PlantTile tile;
+    tile.poses.resize(2);
+    tile.poses[0].position = origin;
+    tile.poses[1].position = beside;
+
+    aerovista::PlantLodMesh fine;
+    fine.screenFraction = 0.2;
+    fine.mesh = mesh;
+    aerovista::PlantLodMesh coarse;
+    coarse.screenFraction = 0.0;
+    coarse.impostor = card;
+
+    auto lod = aerovista::createPlantLods(tile, {fine, coarse});
+
+    REQUIRE(lod);
+    REQUIRE(lod->children.size() == 2);
+    auto impostorInstance = lod->children[1].node.cast<vsg::InstanceNode>();
+    REQUIRE(impostorInstance);
+    REQUIRE(impostorInstance->child == card);
+    REQUIRE(impostorInstance->instanceCount == 2);
+    REQUIRE(holdsPosition(*impostorInstance, origin));
+    REQUIRE(holdsPosition(*impostorInstance, beside));
+}
