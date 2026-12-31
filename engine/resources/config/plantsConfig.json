@@ -71,7 +71,7 @@
                             "normal": "T_Impostor_Normal_Field_02_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 20.385
                     }
                 }
             ]
@@ -109,7 +109,7 @@
                             "normal": "T_Impostor_Normal_Field_03_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 18.041
                     }
                 }
             ]
@@ -147,7 +147,7 @@
                             "normal": "T_Impostor_Normal_Field_04_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 11.688
                     }
                 }
             ]
@@ -185,7 +185,7 @@
                             "normal": "T_Impostor_Normal_Field_05_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 9.2788
                     }
                 }
             ]
@@ -223,7 +223,7 @@
                             "normal": "T_Impostor_Normal_Forest_01_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 21.02
                     }
                 }
             ]
@@ -261,7 +261,7 @@
                             "normal": "T_Impostor_Normal_Forest_02_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 20.018
                     }
                 }
             ]
@@ -299,7 +299,7 @@
                             "normal": "T_Impostor_Normal_Forest_03_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 18.174
                     }
                 }
             ]
@@ -337,7 +337,7 @@
                             "normal": "T_Impostor_Normal_Forest_04_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 12.215
                     }
                 }
             ]
@@ -375,7 +375,7 @@
                             "normal": "T_Impostor_Normal_Forest_05_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 11.772
                     }
                 }
             ]
@@ -413,7 +413,7 @@
                             "normal": "T_Impostor_Normal_Forest_06_Summer.png"
                         },
                         "framesXY": 12,
-                        "cardSize": 30
+                        "cardSize": 9.264
                     }
                 }
             ]
